@@ -20,18 +20,25 @@ import { makePresentPhases, type PresentDeps } from './phases/present';
 import { interpretBook, type SpinModel } from './game/model';
 import { slotFromSession } from './game/slot';
 import { introFor } from './game/intro';
-import { bonusName, bonusRules } from '@artubeplate/core/rules';
+import { bonusName, bonusRules, type SlotConfig } from '@artubeplate/core/rules';
 import { GAME_CONFIG, AUDIO } from './config';
 
 const deps: PresentDeps = {};
 
-let rows = 3;
+let mounted: { slot: SlotConfig; scene: Scene } | undefined;
 
 const game = createArtubeGame<SpinModel, Scene, unknown>({
   config: GAME_CONFIG,
   audio: AUDIO,
-  // Pure: payload → model. `rows` is known once the session (and so the math's config) arrived.
-  interpretBook: (payload, info) => interpretBook(payload, info, rows),
+  interpretBook: (payload, info) => {
+    try {
+      return interpretBook(payload, info, mounted?.slot ?? 3);
+    } catch (error) {
+      // The core settles a rejected payload without running the presentation phase.
+      mounted?.scene.onSpinAbort();
+      throw error;
+    }
+  },
   phases: makePresentPhases(deps),
   loader: { manual: true },
   hudHost: document.getElementById('hud')!,
@@ -44,7 +51,6 @@ const game = createArtubeGame<SpinModel, Scene, unknown>({
       loadAssets(assets, { onProgress: (p) => ctx.loader.setProgress?.(0.6 + 0.35 * p) }),
     ]);
     const slot = slotFromSession(ctx.gameConfig);
-    rows = slot.board.rows;
     deps.wildId = slot.symbols.find((s) => s.kind === 'wild')?.id ?? slot.wild?.symbol;
     deps.stickyWilds = !!slot.freeSpins?.sticky;
     deps.bonus = { name: bonusName(slot), rules: bonusRules(slot, ctx.config.title) };
@@ -53,6 +59,7 @@ const game = createArtubeGame<SpinModel, Scene, unknown>({
     // Dev handle: the logo, the board and the play area, for layout checks in the browser.
     if (import.meta.env.DEV) Object.assign(window as unknown as Record<string, unknown>, { __SCENE__: scene });
     await scene.whenReady();
+    mounted = { slot, scene };
     const ss = ctx.session.sessionSettings;
     const currency = currencyFor(ss.currency, ss.currencyMinimalUnit);
     deps.overlay = new Overlay(scene.fx, (n) => formatAmount(n, currency), scene.playArea, {

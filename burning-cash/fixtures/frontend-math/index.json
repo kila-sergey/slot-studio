@@ -1,0 +1,76 @@
+{
+  "settings": {
+    "betCredit": 100,
+    "gameModes": [
+      { "name": "base", "cost": 100, "type": "None", "rtp": 80 }
+    ],
+    "config": {
+      "schema": "artubeplate/slot@1",
+      "title": "Burning Cash",
+      "board": { "reels": 5, "rows": 3 },
+      "symbols": [
+        { "id": "GEAR", "name": "Gear", "kind": "high", "label": "GEAR", "color": "#a64c27" },
+        { "id": "FUSE", "name": "Fuse", "kind": "high", "label": "FUSE", "color": "#927528" },
+        { "id": "COIL", "name": "Coil", "kind": "mid", "label": "COIL", "color": "#376b75" },
+        { "id": "LENS", "name": "Lens", "kind": "mid", "label": "LENS", "color": "#635994" },
+        { "id": "RIVET", "name": "Rivet", "kind": "low", "label": "RVT", "color": "#4b6466" },
+        { "id": "INGOT", "name": "Ingot", "kind": "low", "label": "BAR", "color": "#69685a" },
+        { "id": "WILD", "name": "Wild", "kind": "wild", "label": "WILD", "color": "#e6af63" },
+        { "id": "SCATTER", "name": "Beacon", "kind": "scatter", "label": "BCN", "color": "#3364a2" },
+        { "id": "COIN", "name": "Coin", "kind": "special", "label": "COIN", "color": "#9c6030" }
+      ],
+      "paylines": [
+        [1, 1, 1, 1, 1],
+        [0, 0, 0, 0, 0],
+        [2, 2, 2, 2, 2],
+        [0, 1, 0, 0, 1],
+        [2, 1, 2, 2, 1],
+        [0, 0, 1, 1, 2],
+        [2, 2, 1, 1, 0],
+        [1, 0, 0, 1, 2],
+        [1, 2, 2, 1, 0],
+        [0, 1, 1, 2, 2],
+        [2, 1, 1, 0, 0],
+        [1, 0, 1, 0, 1],
+        [1, 2, 1, 2, 1],
+        [0, 1, 2, 2, 1],
+        [2, 1, 0, 0, 1],
+        [1, 1, 0, 1, 2],
+        [1, 1, 2, 1, 0],
+        [0, 0, 2, 1, 0],
+        [2, 2, 0, 1, 2],
+        [1, 2, 0, 0, 2]
+      ],
+      "pays": {
+        "unit": "totalBet",
+        "lines": 20,
+        "table": {
+          "GEAR": { "3": 0.4, "4": 1.1, "5": 2.4 },
+          "FUSE": { "3": 0.3, "4": 0.8, "5": 1.8 },
+          "COIL": { "3": 0.3, "4": 0.7, "5": 1.5 },
+          "LENS": { "3": 0.2, "4": 0.6, "5": 1.3 },
+          "RIVET": { "3": 0.2, "4": 0.5, "5": 1.1 },
+          "INGOT": { "3": 0.2, "4": 0.4, "5": 1 },
+          "WILD": { "3": 0.7, "4": 1.5, "5": 3.2 }
+        }
+      },
+      "wild": { "symbol": "WILD" },
+      "scatter": { "symbol": "SCATTER", "pays": { "3": 0.9, "4": 1.8, "5": 3.8 } },
+      "intro": {
+        "slides": [
+          { "title": "Burning Cash", "text": "Match symbols from left to right across 20 paylines.", "symbol": "GEAR" },
+          { "title": "Wild", "text": "Wild substitutes for regular symbols on paylines.", "symbol": "WILD" },
+          { "title": "Beacon", "text": "Three or more Beacons pay anywhere on the field.", "symbol": "SCATTER" }
+        ]
+      },
+      "texts": {
+        "about": "Burning Cash is played on five reels with three rows and 20 fixed paylines.",
+        "wild": "Wild substitutes for regular paying symbols on paylines. Wilds can land as a stack.",
+        "scatter": "Beacons pay anywhere on the field and their win is added to any line wins."
+      }
+    }
+  },
+  "modes": [
+    { "name": "base", "events": "books_base.jsonl.zst", "weights": "lookUpTable_base_0.csv.zst" }
+  ]
+}

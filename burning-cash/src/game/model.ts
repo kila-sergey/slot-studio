@@ -3,12 +3,11 @@
 // the Present phases walk: a base stage, its respins, an optional scatter pay, an optional
 // free-spins round. It never computes money — the round's win is the platform's (`info.totalWin`).
 //
-// It reads the artubeplate book contract (docs/MATH_CONTRACT.md) and is TOLERANT of the common
-// Stake-Engine math-sdk dialect too (`basegame`/`freegame`, `{ name }` board cells, padded
-// boards, `totalFs`, `kind` for count), so math converted with `artubeplate math from-stake`
-// usually plays unchanged. Unknown events are ignored.
+// Versioned Burning Cash books use explicit credits and validated events. Legacy books accept
+// the template and Stake Engine event shapes for saved rounds and imported math.
 
 import type { RoundInfo } from '@artubeplate/core';
+import type { SlotConfig } from '@artubeplate/core/rules';
 
 export type Board = string[][]; // [reel][row]
 export interface Cell {
@@ -56,8 +55,8 @@ export interface SpinModel {
   multiplier: number;
 }
 
-/** The raw book line (loosely typed — the payload is the math's own contract). */
-export type Book = { events?: unknown[]; state?: unknown[] } | unknown[];
+/** The current and legacy payload shapes. */
+export type Book = { schema?: string; betCredit?: number; payoutMultiplier?: number; events?: unknown[]; state?: unknown[] } | unknown[];
 
 type Ev = Record<string, unknown> & { type?: string };
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
@@ -100,9 +99,72 @@ export function unitScale(rawTotal: number, multiplier: number): number {
   return rawTotal / multiplier > 20 ? 0.01 : 1;
 }
 
-export function interpretBook(payload: unknown, info: RoundInfo, rows: number): SpinModel {
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isIndex = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const BASE_EVENT_ORDER = ['reveal', 'winInfo', 'scatterWin'] as const;
+
+/** Validate the authored base book before passing its events to the shared round model. */
+function baseBookScale(book: Exclude<Book, unknown[]>, slot: SlotConfig | number): number | undefined {
+  if (typeof book.schema !== 'string' || !book.schema.startsWith('burning-cash/')) return;
+  if (book.schema !== 'burning-cash/book@1') throw new Error(`Unsupported book schema: ${book.schema}`);
+  if (typeof slot === 'number') throw new Error('Burning Cash books require the session slot config');
+  if (!isIndex(book.betCredit) || !book.betCredit || !isIndex(book.payoutMultiplier) || !Array.isArray(book.events)) {
+    throw new Error('Invalid Burning Cash book metadata');
+  }
+  const { reels, rows } = slot.board;
+  const [reveal, ...pays] = book.events;
+  const ids = new Set(slot.symbols.map((symbol) => symbol.id));
+  const board = isRecord(reveal) ? reveal.board : undefined;
+  if (!isRecord(reveal) || reveal.type !== 'reveal' || reveal.gameType !== 'base' || !Array.isArray(board)
+    || board.length !== reels || !board.every((reel) => Array.isArray(reel) && reel.length === rows && reel.every((id) => ids.has(id)))) {
+    throw new Error('Invalid Burning Cash base reveal');
+  }
+
+  let credits = 0;
+  let previousOrder = 0;
+  for (const event of pays) {
+    const order = BASE_EVENT_ORDER.findIndex((type) => isRecord(event) && event.type === type);
+    if (!isRecord(event) || order <= previousOrder) throw new Error('Invalid Burning Cash event order');
+    previousOrder = order;
+    const scatter = event.type === 'scatterWin';
+    const wins = scatter ? [event] : event.wins;
+    if (!Array.isArray(wins) || !wins.length) throw new Error('Missing Burning Cash wins');
+    const paidLines = new Set<number>();
+    for (const win of wins) {
+      if (!isRecord(win) || !isIndex(win.win) || !win.win || !Array.isArray(win.positions)
+        || !isIndex(win.count) || !win.count || win.positions.length !== win.count) {
+        throw new Error('Invalid Burning Cash win');
+      }
+      const lineId = isIndex(win.line) ? win.line : undefined;
+      const line = !scatter && lineId !== undefined ? slot.paylines?.[lineId] : undefined;
+      if (!scatter && (lineId === undefined || !line || paidLines.has(lineId) || typeof win.symbol !== 'string' || !ids.has(win.symbol))) {
+        throw new Error('Invalid Burning Cash win line');
+      }
+      const positions = new Set<number>();
+      for (const [index, cell] of win.positions.entries()) {
+        if (!isRecord(cell) || !isIndex(cell.reel) || cell.reel >= reels || !isIndex(cell.row) || cell.row >= rows) {
+          throw new Error('Invalid Burning Cash win position');
+        }
+        const key = cell.reel * rows + cell.row;
+        if (positions.has(key) || (line && (cell.reel !== index || line[index] !== cell.row))
+          || (scatter && board[cell.reel][cell.row] !== slot.scatter?.symbol)) {
+          throw new Error('Invalid Burning Cash win position');
+        }
+        positions.add(key);
+      }
+      if (!scatter && lineId !== undefined) paidLines.add(lineId);
+      credits += win.win;
+    }
+  }
+  if (credits !== book.payoutMultiplier) throw new Error('Burning Cash win components do not match the book payout');
+  return 1 / book.betCredit;
+}
+
+export function interpretBook(payload: unknown, info: RoundInfo, slot: SlotConfig | number): SpinModel {
   const book = payload as Book;
+  const scale = book && !Array.isArray(book) ? baseBookScale(book, slot) : undefined;
   const events = (Array.isArray(book) ? book : Array.isArray(book?.events) ? book.events : Array.isArray(book?.state) ? book.state : []) as Ev[];
+  const rows = typeof slot === 'number' ? slot : slot.board.rows;
   const base: Stage = { board: [], wilds: [], wins: [] };
   const respins: Stage[] = [];
   let scatter = null as ScatterHit | null;
@@ -156,11 +218,10 @@ export function interpretBook(payload: unknown, info: RoundInfo, rows: number): 
         break; // updateFreeSpin / freeSpinEnd / finalWin / setWin …: the reveals + the platform's win cover these
     }
   }
-  // Win UNITS: artubeplate books state wins as × total bet; the Stake math-sdk writes them × 100.
-  // The platform's own multiplier says which: scale the book's wins so they add up to it.
+  // Legacy books use either × total bet or hundredths of that. Versioned books specify the scale.
   const stages: Stage[] = [base, ...respins, ...(free?.spins ?? [])];
   const rawTotal = stages.reduce((s, st) => s + st.wins.reduce((a, w) => a + w.win, 0), 0) + (scatter?.win ?? 0);
-  const k = unitScale(rawTotal, info.multiplier);
+  const k = scale ?? unitScale(rawTotal, info.multiplier);
   if (k !== 1) {
     for (const st of stages) for (const w of st.wins) w.win *= k;
     if (scatter) scatter.win *= k;
