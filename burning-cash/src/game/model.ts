@@ -1,7 +1,7 @@
 // The book → the view model. `interpretBook` is PURE: it folds the book's ordered event list
 // (the payload the platform hands over untouched as `spinResult.payload`) into a structured round
-// the Present phases walk: a base stage, its respins, an optional scatter pay, an optional
-// free-spins round. It never computes money — the round's win is the platform's (`info.totalWin`).
+// the Present phases walk: a base stage, its wins and an optional feature.
+// The credited round win is the platform's (`info.totalWin`).
 //
 // Versioned Burning Cash books use explicit credits and validated events. Legacy books accept
 // the template and Stake Engine event shapes for saved rounds and imported math.
@@ -44,11 +44,42 @@ export interface FreeRound {
   totalSpins: number;
   spins: FreeSpin[];
 }
+export interface HoldAndWinCell extends Cell {
+  kind: 'coin' | 'collect';
+  /** × total bet. */
+  win: number;
+}
+export interface HoldAndWinTransfer extends HoldAndWinCell {
+  kind: 'coin';
+  source: Cell;
+  added: boolean;
+}
+export interface HoldAndWinColumnWin {
+  reel: number;
+  /** × total bet. */
+  win: number;
+}
+export interface HoldAndWinStep {
+  newCells: HoldAndWinCell[];
+  attemptsLeft: number;
+  columnWins: HoldAndWinColumnWin[];
+}
+export interface HoldAndWinRound {
+  columnHeights: number[];
+  initialAttempts: number;
+  coins: HoldAndWinTransfer[];
+  initialColumnWins: HoldAndWinColumnWin[];
+  steps: HoldAndWinStep[];
+  endReason: 'attemptsExhausted' | 'boardFull';
+  /** Feature win as × total bet, before the platform cap. */
+  win: number;
+}
 export interface SpinModel {
   base: Stage;
   respins: Stage[];
   scatter: ScatterHit | null;
   free: FreeRound | null;
+  holdAndWin: HoldAndWinRound | null;
   /** The platform's credited win (after any cap) — for the big-win beat. */
   totalWin: number;
   /** × base bet. */
@@ -101,18 +132,114 @@ export function unitScale(rawTotal: number, multiplier: number): number {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isIndex = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const isPositiveInt = (value: unknown): value is number => isIndex(value) && value > 0;
 const BASE_EVENT_ORDER = ['reveal', 'winInfo', 'scatterWin'] as const;
+const HOLD_AND_WIN_COIN = 'COIN';
+const HOLD_AND_WIN_MIN_COINS = 6;
 
-/** Validate the authored base book before passing its events to the shared round model. */
-function baseBookScale(book: Exclude<Book, unknown[]>, slot: SlotConfig | number): number | undefined {
+function cellAt(value: unknown, heights: readonly number[]): Cell {
+  if (!isRecord(value) || !isIndex(value.reel) || !isIndex(value.row)
+    || value.row >= (heights[value.reel] ?? 0)) {
+    throw new Error('Invalid Hold & Win cell position');
+  }
+  return { reel: value.reel, row: value.row };
+}
+
+function readHoldAndWin(events: unknown[], base: Board, betCredit: number): { round: HoldAndWinRound; credits: number } {
+  const [start, ...remaining] = events;
+  const end = remaining.pop();
+  if (!isRecord(start) || start.type !== 'holdAndWinStart' || !Array.isArray(start.columnHeights)
+    || start.columnHeights.length !== base.length || !start.columnHeights.every(isPositiveInt)
+    || !isPositiveInt(start.attempts) || !Array.isArray(start.coins)) {
+    throw new Error('Invalid Hold & Win start');
+  }
+  if (start.coins.length < HOLD_AND_WIN_MIN_COINS) {
+    throw new Error(`Hold & Win requires at least ${HOLD_AND_WIN_MIN_COINS} starting coins`);
+  }
+  if (!isRecord(end) || end.type !== 'holdAndWinEnd') throw new Error('Missing Hold & Win end');
+
+  const columnHeights: number[] = [...start.columnHeights];
+  const initialAttempts = start.attempts;
+  const baseHeights = base.map((column) => column.length);
+  const occupied = columnHeights.map(() => new Set<number>());
+  const awarded = new Set<number>();
+  const transferred = new Set<string>();
+  let credits = 0;
+  let attemptsLeft = initialAttempts;
+  const full = () => occupied.every((rows, reel) => rows.size === columnHeights[reel]);
+
+  const placeCell = (value: Record<string, unknown>): Cell & { win: number } => {
+    const position = cellAt(value, columnHeights);
+    const rows = occupied[position.reel]!;
+    if (rows.has(position.row)) throw new Error('Hold & Win cell is already occupied');
+    if (!isPositiveInt(value.win)) throw new Error('Invalid Hold & Win cell win');
+    rows.add(position.row);
+    credits += value.win;
+    return { ...position, win: value.win / betCredit };
+  };
+  const readColumnWins = (values: unknown): HoldAndWinColumnWin[] => {
+    if (!Array.isArray(values)) throw new Error('Invalid Hold & Win column awards');
+    return values.map((value) => {
+      if (!isRecord(value) || !isIndex(value.reel) || value.reel >= columnHeights.length || !isPositiveInt(value.win)
+        || occupied[value.reel]?.size !== columnHeights[value.reel]
+        || awarded.has(value.reel)) {
+        throw new Error('Invalid or duplicate Hold & Win column award');
+      }
+      awarded.add(value.reel);
+      credits += value.win;
+      return { reel: value.reel, win: value.win / betCredit };
+    });
+  };
+  const coins: HoldAndWinTransfer[] = start.coins.map((value) => {
+    if (!isRecord(value) || (value.added !== undefined && typeof value.added !== 'boolean')) {
+      throw new Error('Invalid Hold & Win transfer');
+    }
+    const source = cellAt(value.source, baseHeights);
+    const key = `${source.reel}:${source.row}`;
+    const added = value.added === true;
+    const revealedCoin = base[source.reel]?.[source.row] === HOLD_AND_WIN_COIN;
+    if (transferred.has(key) || added === revealedCoin) throw new Error('Invalid Hold & Win transfer source');
+    transferred.add(key);
+    return { ...placeCell(value), kind: 'coin', source, added };
+  });
+  const initialColumnWins = readColumnWins(start.columnWins);
+
+  const steps: HoldAndWinStep[] = remaining.map((step) => {
+    if (!isRecord(step) || step.type !== 'holdAndWinStep' || !Array.isArray(step.newCells) || !attemptsLeft || full()) {
+      throw new Error('Invalid Hold & Win step order');
+    }
+    const newCells: HoldAndWinCell[] = step.newCells.map((value) => {
+      if (!isRecord(value) || (value.kind !== 'coin' && value.kind !== 'collect')) {
+        throw new Error('Invalid Hold & Win cell kind');
+      }
+      return { ...placeCell(value), kind: value.kind };
+    });
+    const columnWins = readColumnWins(step.columnWins);
+    attemptsLeft = newCells.length ? initialAttempts : attemptsLeft - 1;
+    if (step.attemptsLeft !== attemptsLeft) throw new Error('Invalid Hold & Win attempts counter');
+    return { newCells, attemptsLeft, columnWins };
+  });
+
+  const endReason = full() ? 'boardFull' : 'attemptsExhausted';
+  if ((endReason === 'attemptsExhausted' && attemptsLeft !== 0) || end.reason !== endReason) {
+    throw new Error('Invalid Hold & Win end reason');
+  }
+  if (!isIndex(end.win) || end.win !== credits) throw new Error('Hold & Win components do not match the feature win');
+  return { credits, round: { columnHeights, initialAttempts, coins, initialColumnWins, steps, endReason, win: credits / betCredit } };
+}
+
+/** Validate a versioned book and decode the optional bonus alongside the base events. */
+function readVersionedBook(book: Exclude<Book, unknown[]>, slot: SlotConfig | number) {
   if (typeof book.schema !== 'string' || !book.schema.startsWith('burning-cash/')) return;
   if (book.schema !== 'burning-cash/book@1') throw new Error(`Unsupported book schema: ${book.schema}`);
   if (typeof slot === 'number') throw new Error('Burning Cash books require the session slot config');
-  if (!isIndex(book.betCredit) || !book.betCredit || !isIndex(book.payoutMultiplier) || !Array.isArray(book.events)) {
+  if (!isPositiveInt(book.betCredit) || !isIndex(book.payoutMultiplier) || !Array.isArray(book.events)) {
     throw new Error('Invalid Burning Cash book metadata');
   }
   const { reels, rows } = slot.board;
-  const [reveal, ...pays] = book.events;
+  const bonusIndex = book.events.findIndex((event) => isRecord(event) && event.type === 'holdAndWinStart');
+  const baseEvents = bonusIndex < 0 ? book.events : book.events.slice(0, bonusIndex);
+  const [reveal, ...pays] = baseEvents;
   const ids = new Set(slot.symbols.map((symbol) => symbol.id));
   const board = isRecord(reveal) ? reveal.board : undefined;
   if (!isRecord(reveal) || reveal.type !== 'reveal' || reveal.gameType !== 'base' || !Array.isArray(board)
@@ -156,14 +283,28 @@ function baseBookScale(book: Exclude<Book, unknown[]>, slot: SlotConfig | number
       credits += win.win;
     }
   }
-  if (credits !== book.payoutMultiplier) throw new Error('Burning Cash win components do not match the book payout');
-  return 1 / book.betCredit;
+  const bonus = bonusIndex < 0 ? null : readHoldAndWin(book.events.slice(bonusIndex), board, book.betCredit);
+  const revealedCoins = board.flat().filter((id) => id === HOLD_AND_WIN_COIN).length;
+  if (!bonus && revealedCoins >= HOLD_AND_WIN_MIN_COINS) {
+    throw new Error('Missing Hold & Win start for a direct coin trigger');
+  }
+  if (bonus) {
+    const baseTransfers = bonus.round.coins.filter((coin) => !coin.added).length;
+    if (baseTransfers !== revealedCoins) throw new Error('Hold & Win must transfer all revealed coins');
+    if (revealedCoins >= HOLD_AND_WIN_MIN_COINS && baseTransfers !== bonus.round.coins.length) {
+      throw new Error('A direct Hold & Win trigger cannot include added coins');
+    }
+  }
+  if (credits + (bonus?.credits ?? 0) !== book.payoutMultiplier) {
+    throw new Error('Burning Cash win components do not match the book payout');
+  }
+  return { events: baseEvents, scale: 1 / book.betCredit, holdAndWin: bonus?.round ?? null };
 }
 
 export function interpretBook(payload: unknown, info: RoundInfo, slot: SlotConfig | number): SpinModel {
   const book = payload as Book;
-  const scale = book && !Array.isArray(book) ? baseBookScale(book, slot) : undefined;
-  const events = (Array.isArray(book) ? book : Array.isArray(book?.events) ? book.events : Array.isArray(book?.state) ? book.state : []) as Ev[];
+  const currentBook = book && !Array.isArray(book) ? readVersionedBook(book, slot) : undefined;
+  const events = (currentBook?.events ?? (Array.isArray(book) ? book : Array.isArray(book?.events) ? book.events : Array.isArray(book?.state) ? book.state : [])) as Ev[];
   const rows = typeof slot === 'number' ? slot : slot.board.rows;
   const base: Stage = { board: [], wilds: [], wins: [] };
   const respins: Stage[] = [];
@@ -221,7 +362,7 @@ export function interpretBook(payload: unknown, info: RoundInfo, slot: SlotConfi
   // Legacy books use either × total bet or hundredths of that. Versioned books specify the scale.
   const stages: Stage[] = [base, ...respins, ...(free?.spins ?? [])];
   const rawTotal = stages.reduce((s, st) => s + st.wins.reduce((a, w) => a + w.win, 0), 0) + (scatter?.win ?? 0);
-  const k = scale ?? unitScale(rawTotal, info.multiplier);
+  const k = currentBook?.scale ?? unitScale(rawTotal, info.multiplier);
   if (k !== 1) {
     for (const st of stages) for (const w of st.wins) w.win *= k;
     if (scatter) scatter.win *= k;
@@ -232,5 +373,5 @@ export function interpretBook(payload: unknown, info: RoundInfo, slot: SlotConfi
     const awarded = free.totalSpins + free.spins.reduce((s, x) => s + x.retrigger, 0);
     if (awarded < free.spins.length) free.totalSpins += free.spins.length - awarded;
   }
-  return { base, respins, scatter, free, totalWin: info.totalWin, multiplier: info.multiplier };
+  return { base, respins, scatter, free, holdAndWin: currentBook?.holdAndWin ?? null, totalWin: info.totalWin, multiplier: info.multiplier };
 }

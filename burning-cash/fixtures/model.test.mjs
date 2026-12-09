@@ -2,14 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { zstdDecompressSync } from 'node:zlib';
+import { loadArtifact } from '@artubeplate/core/math';
+import { MockRgs } from '@artubeplate/core/testing';
 import { interpretBook } from '../src/game/model.ts';
 
 const readFixture = (file) => readFileSync(new URL(`./frontend-math/${file}`, import.meta.url));
-const { settings: { config: slot }, modes: [{ events, weights: weightsFile }] } = JSON.parse(readFixture('index.json').toString('utf8'));
+const manifest = JSON.parse(readFixture('index.json').toString('utf8'));
+const { settings: { config: slot }, modes: [{ events, weights: weightsFile }] } = manifest;
 const readLines = (file) => zstdDecompressSync(readFixture(file)).toString('utf8').trimEnd().split('\n');
 const books = readLines(events).map((line) => JSON.parse(line));
 const weights = readLines(weightsFile).map((line) => line.split(',').map(Number));
 const round = { multiplier: 1.3, totalWin: 1.3 };
+const bonusBook = JSON.parse(readFileSync(new URL('./hold-and-win-direct.json', import.meta.url), 'utf8'));
+const bonusRound = { multiplier: 26, totalWin: 26 };
 
 test('recorded outcomes decode to the configured board, wins and payouts', () => {
   const expected = [
@@ -29,6 +34,7 @@ test('recorded outcomes decode to the configured board, wins and payouts', () =>
     assert.deepEqual(model.base.board, book.events[0].board);
     assert.deepEqual(model.base.wins.map(({ line }) => line), expected[index].lines);
     assert.equal(model.scatter?.win ?? 0, expected[index].scatter);
+    assert.equal(model.holdAndWin, null);
     const shown = model.base.wins.reduce((total, { win }) => total + win, model.scatter?.win ?? 0);
     assert.ok(Math.abs(shown - multiplier) < 1e-10);
   }
@@ -64,5 +70,140 @@ test('rejects unsupported, misplaced or inconsistent versioned records', () => {
     const book = structuredClone(books[4]);
     change(book);
     assert.throws(() => interpretBook(book, round, slot), error);
+  }
+});
+
+test('Mock RGS delivers and restores the authored Hold & Win round', async (t) => {
+  const files = {
+    'index.json': JSON.stringify({ ...manifest, modes: [{ name: 'base', events: 'books.jsonl', weights: 'weights.csv' }] }),
+    'books.jsonl': [books[0], bonusBook].map((book) => JSON.stringify(book)).join('\n'),
+    // Keep the mock manifest's 80% toy RTP with one 26× record and a losing record.
+    'weights.csv': `0,63,0\n${bonusBook.id},2,${bonusBook.payoutMultiplier}`,
+  };
+  const math = await loadArtifact('https://fixture.invalid/', {
+    fetch: async (url) => {
+      const body = files[new URL(url).pathname.slice(1)];
+      return new Response(body, { status: body === undefined ? 404 : 200 });
+    },
+  });
+  const rgs = new MockRgs({ math, balance: 100, allowedBets: [1], latency: 0 });
+  t.after(() => rgs.dispose());
+  await rgs.connect();
+  const session = await rgs.session();
+  rgs.forceRow('base', 1);
+  const response = await rgs.spin({ gameMode: 'base', betIndex: 0 });
+  assert.equal(response.totalWin, 26);
+  assert.equal(response.balance, 125);
+  assert.deepEqual(response.spinResult.payload, bonusBook);
+
+  const model = interpretBook(response.spinResult.payload, {
+    multiplier: response.spinResult.winMultiplier,
+    totalWin: response.totalWin,
+  }, session.gameSettings.config);
+  const feature = model.holdAndWin;
+  assert.deepEqual(feature.columnHeights, [3, 4, 5, 4, 3]);
+  assert.equal(feature.initialAttempts, 3);
+  assert.equal(feature.coins.length, 6);
+  assert.deepEqual(feature.coins[3], { kind: 'coin', source: { reel: 2, row: 2 }, reel: 2, row: 3, added: false, win: 1 });
+  assert.deepEqual(feature.steps.map(({ attemptsLeft }) => attemptsLeft), [2, 3, 3, 2, 1, 0]);
+  assert.deepEqual(feature.steps[1].columnWins, [{ reel: 0, win: 4 }]);
+  assert.deepEqual(feature.steps[2].newCells, [{ reel: 4, row: 1, kind: 'collect', win: 11 }]);
+  assert.equal(feature.endReason, 'attemptsExhausted');
+  assert.equal(feature.win, 26);
+  assert.equal(model.totalWin, response.totalWin);
+
+  const restored = await rgs.session();
+  assert.equal(restored.balance, 125);
+  assert.deepEqual(interpretBook(restored.round.payload, {
+    multiplier: restored.round.winMultiplier,
+    totalWin: restored.round.totalWin,
+  }, restored.gameSettings.config), model);
+});
+
+test('requires at least six revealed coins for direct entry', () => {
+  const belowThreshold = structuredClone(bonusBook);
+  const [reveal, start] = belowThreshold.events;
+  reveal.board[4][0] = 'COIL';
+  start.coins.pop();
+  assert.throws(() => interpretBook(belowThreshold, bonusRound, slot), /at least 6 starting coins/i);
+  const noWin = { multiplier: 0, totalWin: 0 };
+  assert.equal(interpretBook({ ...belowThreshold, events: [reveal], payoutMultiplier: 0 }, noWin, slot).holdAndWin, null);
+  assert.throws(() => interpretBook({ ...bonusBook, events: [bonusBook.events[0]], payoutMultiplier: 0 }, noWin, slot), /missing Hold & Win start/i);
+
+  const aboveThreshold = structuredClone(bonusBook);
+  aboveThreshold.events[0].board[4][2] = 'COIN';
+  aboveThreshold.events[1].coins.push({ source: { reel: 4, row: 2 }, reel: 4, row: 2, win: 100 });
+  aboveThreshold.events[4].newCells[0].win += 100;
+  aboveThreshold.events[4].columnWins.push({ reel: 4, win: 400 });
+  aboveThreshold.payoutMultiplier = 3200;
+  aboveThreshold.events.at(-1).win = 3200;
+  assert.equal(interpretBook(aboveThreshold, { multiplier: 32, totalWin: 32 }, slot).holdAndWin.coins.length, 7);
+});
+
+test('passes through an added sixth coin and an already credited platform payout', () => {
+  const book = structuredClone(bonusBook);
+  book.events[0].board[0][0] = 'GEAR';
+  book.events[1].coins[0].added = true;
+  const model = interpretBook(book, { multiplier: 26, totalWin: 10 }, slot);
+  assert.equal(model.holdAndWin.coins[0].added, true);
+  assert.equal(model.holdAndWin.win, 26);
+  assert.equal(model.totalWin, 10);
+});
+
+test('keeps base line and Scatter wins alongside the feature payout', () => {
+  const book = structuredClone(bonusBook);
+  const { board } = book.events[0];
+  const line = [{ reel: 0, row: 1 }, { reel: 1, row: 0 }, { reel: 2, row: 1 }];
+  const scatter = [{ reel: 2, row: 0 }, { reel: 3, row: 0 }, { reel: 4, row: 2 }];
+  for (const { reel, row } of line) board[reel][row] = 'FUSE';
+  for (const { reel, row } of scatter) board[reel][row] = 'SCATTER';
+  book.events.splice(1, 0,
+    { type: 'winInfo', wins: [{ line: 11, symbol: 'FUSE', count: 3, win: 30, positions: line }] },
+    { type: 'scatterWin', count: 3, win: 90, positions: scatter },
+  );
+  book.payoutMultiplier = 2720;
+  const model = interpretBook(book, { multiplier: 27.2, totalWin: 27.2 }, slot);
+  assert.equal(model.base.wins[0].win, 0.3);
+  assert.equal(model.scatter.win, 0.9);
+  assert.equal(model.holdAndWin.win, 26);
+});
+
+test('accepts a round that fills the board', () => {
+  const book = structuredClone(bonusBook);
+  const [reveal, start] = book.events;
+  start.columnHeights = [3, 2, 1, 1, 2];
+  start.coins[3].row = 0;
+  start.coins[4].row = 0;
+  const lastStep = {
+    type: 'holdAndWinStep', attemptsLeft: 3, columnWins: [{ reel: 0, win: 400 }],
+    newCells: [
+      { reel: 0, row: 1, kind: 'coin', win: 300 },
+      { reel: 1, row: 0, kind: 'coin', win: 100 },
+      { reel: 4, row: 1, kind: 'collect', win: 1200 },
+    ],
+  };
+  book.events = [reveal, start, lastStep, { type: 'holdAndWinEnd', reason: 'boardFull', win: 2800 }];
+  book.payoutMultiplier = 2800;
+  const model = interpretBook(book, { multiplier: 28, totalWin: 28 }, slot);
+  assert.equal(model.holdAndWin.endReason, 'boardFull');
+  assert.equal(model.holdAndWin.steps.length, 1);
+});
+
+test('rejects corrupt Hold & Win sequences and amounts', () => {
+  const invalidRecords = [
+    [(book) => { book.events[1].coins[1].source.row = 0; }, /transfer source/i],
+    [(book) => { book.events[3].newCells[0].row = 0; }, /already occupied/i],
+    [(book) => { book.events[3].columnWins[0].reel = 1; }, /column award/i],
+    [(book) => { book.events[4].columnWins = book.events[3].columnWins; }, /column award/i],
+    [(book) => { book.events[4].attemptsLeft = 1; }, /attempts counter/i],
+    [(book) => { book.events.splice(-1, 0, book.events.at(-2)); }, /step order/i],
+    [(book) => { book.events.at(-1).reason = 'boardFull'; }, /end reason/i],
+    [(book) => { book.events.at(-1).win += 100; }, /feature win/i],
+    [(book) => { book.payoutMultiplier += 100; }, /book payout/i],
+  ];
+  for (const [change, error] of invalidRecords) {
+    const book = structuredClone(bonusBook);
+    change(book);
+    assert.throws(() => interpretBook(book, bonusRound, slot), error);
   }
 });
