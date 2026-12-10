@@ -1,0 +1,175 @@
+{
+  "id": 6,
+  "schema": "burning-cash/book@1",
+  "betCredit": 100,
+  "payoutMultiplier": 2600,
+  "events": [
+    {
+      "type": "reveal",
+      "gameType": "base",
+      "board": [
+        [
+          "GEAR",
+          "FUSE",
+          "COIN"
+        ],
+        [
+          "LENS",
+          "COIN",
+          "INGOT"
+        ],
+        [
+          "RIVET",
+          "GEAR",
+          "COIN"
+        ],
+        [
+          "INGOT",
+          "COIN",
+          "RIVET"
+        ],
+        [
+          "GEAR",
+          "GEAR",
+          "FUSE"
+        ]
+      ]
+    },
+    {
+      "type": "holdAndWinStart",
+      "columnHeights": [
+        4,
+        5,
+        6,
+        5,
+        4
+      ],
+      "attempts": 3,
+      "coins": [
+        {
+          "source": {
+            "reel": 0,
+            "row": 0
+          },
+          "reel": 0,
+          "row": 1,
+          "win": 100,
+          "added": true
+        },
+        {
+          "source": {
+            "reel": 0,
+            "row": 2
+          },
+          "reel": 0,
+          "row": 3,
+          "win": 100
+        },
+        {
+          "source": {
+            "reel": 1,
+            "row": 1
+          },
+          "reel": 1,
+          "row": 3,
+          "win": 200
+        },
+        {
+          "source": {
+            "reel": 2,
+            "row": 2
+          },
+          "reel": 2,
+          "row": 5,
+          "win": 100
+        },
+        {
+          "source": {
+            "reel": 3,
+            "row": 1
+          },
+          "reel": 3,
+          "row": 3,
+          "win": 200
+        },
+        {
+          "source": {
+            "reel": 4,
+            "row": 0
+          },
+          "reel": 4,
+          "row": 1,
+          "win": 100,
+          "added": true
+        }
+      ],
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [],
+      "attemptsLeft": 2,
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [
+        {
+          "reel": 0,
+          "row": 0,
+          "kind": "coin",
+          "win": 100
+        },
+        {
+          "reel": 0,
+          "row": 2,
+          "kind": "coin",
+          "win": 200
+        }
+      ],
+      "attemptsLeft": 3,
+      "columnWins": [
+        {
+          "reel": 0,
+          "win": 400
+        }
+      ]
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [
+        {
+          "reel": 4,
+          "row": 0,
+          "kind": "collect",
+          "win": 1100
+        }
+      ],
+      "attemptsLeft": 3,
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [],
+      "attemptsLeft": 2,
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [],
+      "attemptsLeft": 1,
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinStep",
+      "newCells": [],
+      "attemptsLeft": 0,
+      "columnWins": []
+    },
+    {
+      "type": "holdAndWinEnd",
+      "reason": "attemptsExhausted",
+      "win": 2600
+    }
+  ]
+}

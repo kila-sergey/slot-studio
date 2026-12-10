@@ -17,28 +17,31 @@
     },
     {
       "type": "holdAndWinStart",
-      "columnHeights": [3, 4, 5, 4, 3],
+      "columnHeights": [4, 5, 6, 5, 4],
       "attempts": 3,
       "coins": [
-        { "source": { "reel": 0, "row": 0 }, "reel": 0, "row": 0, "win": 100 },
-        { "source": { "reel": 0, "row": 2 }, "reel": 0, "row": 2, "win": 100 },
-        { "source": { "reel": 1, "row": 1 }, "reel": 1, "row": 1, "win": 200 },
-        { "source": { "reel": 2, "row": 2 }, "reel": 2, "row": 3, "win": 100 },
-        { "source": { "reel": 3, "row": 1 }, "reel": 3, "row": 2, "win": 200 },
-        { "source": { "reel": 4, "row": 0 }, "reel": 4, "row": 0, "win": 100 }
+        { "source": { "reel": 0, "row": 0 }, "reel": 0, "row": 1, "win": 100 },
+        { "source": { "reel": 0, "row": 2 }, "reel": 0, "row": 3, "win": 100 },
+        { "source": { "reel": 1, "row": 1 }, "reel": 1, "row": 3, "win": 200 },
+        { "source": { "reel": 2, "row": 2 }, "reel": 2, "row": 5, "win": 100 },
+        { "source": { "reel": 3, "row": 1 }, "reel": 3, "row": 3, "win": 200 },
+        { "source": { "reel": 4, "row": 0 }, "reel": 4, "row": 1, "win": 100 }
       ],
       "columnWins": []
     },
     { "type": "holdAndWinStep", "newCells": [], "attemptsLeft": 2, "columnWins": [] },
     {
       "type": "holdAndWinStep",
-      "newCells": [{ "reel": 0, "row": 1, "kind": "coin", "win": 300 }],
+      "newCells": [
+        { "reel": 0, "row": 0, "kind": "coin", "win": 100 },
+        { "reel": 0, "row": 2, "kind": "coin", "win": 200 }
+      ],
       "attemptsLeft": 3,
       "columnWins": [{ "reel": 0, "win": 400 }]
     },
     {
       "type": "holdAndWinStep",
-      "newCells": [{ "reel": 4, "row": 1, "kind": "collect", "win": 1100 }],
+      "newCells": [{ "reel": 4, "row": 0, "kind": "collect", "win": 1100 }],
       "attemptsLeft": 3,
       "columnWins": []
     },

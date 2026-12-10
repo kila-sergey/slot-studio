@@ -55,9 +55,10 @@ import { plaque } from './plaque';
 import { makeLogo } from './logo';
 import { CANVAS, LOGO_MAX_WIDTH, PINS } from '../layout';
 import { TileSymbol } from './TileSymbol';
+import { HoldAndWinBoard, makeHoldAndWinCoin } from './HoldAndWinBoard';
 import { ArtSymbol } from './ArtSymbol';
 import { symbolOf } from '../game/slot';
-import type { Board, Cell } from '../game/model';
+import type { Board, Cell, HoldAndWinTransfer } from '../game/model';
 
 export interface Rect {
   x: number;
@@ -119,6 +120,8 @@ export class Scene implements ViewHooks {
   /** Frame, reels and the feature plaque, pivoting on the grid's centre. */
   private readonly board = new Container({ label: 'board' });
   private readonly game: GameScene;
+  private holdAndWinBoard?: HoldAndWinBoard;
+  private readonly addedCoins = new Container({ label: 'lucky-time-coins' });
   private readonly featurePlaque: Container;
   private theme: Theme = 'base';
   /** Resolves once the loader has faded away: the intro's choreography must be seen. */
@@ -241,6 +244,43 @@ export class Scene implements ViewHooks {
     await this.director.go('game', { transition: dim({ alpha: 1, duration: 0.35, hold: 0.1 }) });
   }
 
+  showAddedHoldAndWinCoin(coin: HoldAndWinTransfer, money: (win: number) => string): void {
+    const symbol = this.addedCoins.addChild(makeHoldAndWinCoin(coin, money));
+    const center = this.cellCenter(coin.source);
+    symbol.position.set(center.x, center.y);
+    symbol.scale.set(CELL / 116);
+  }
+
+  private fitHoldAndWin(): void {
+    const layer = this.holdAndWinBoard;
+    if (!layer) return;
+    layer.fit(this.playArea);
+    const bounds = layer.getBounds();
+    const fit = slideClearOf(bounds, measureHudKeepOut(this.host), {
+      x: this.playArea.x + 12,
+      width: this.playArea.width - 24,
+    });
+    layer.x += fit.dx;
+    layer.scale.set(layer.scale.x * fit.scale);
+  }
+
+  openHoldAndWin(heights: number[], money: (win: number) => string): HoldAndWinBoard {
+    const layer = this.game.addChild(new HoldAndWinBoard(heights, money));
+    this.holdAndWinBoard = layer;
+    this.fitHoldAndWin();
+    this.board.visible = false;
+    this.logo.visible = false;
+    return layer;
+  }
+
+  closeHoldAndWin(): void {
+    for (const child of this.addedCoins.removeChildren()) child.destroy({ children: true });
+    this.holdAndWinBoard?.close();
+    this.holdAndWinBoard = undefined;
+    this.board.visible = true;
+    this.logo.visible = true;
+  }
+
   /** A symbol's art (its image, else its tile), tilted: the bonus screen's side pieces. */
   private async tileArt(kind: 'scatter' | 'wild', tilt: number): Promise<Container | undefined> {
     const sym = this.slot.symbols.find((s) => s.kind === kind) ?? this.slot.symbols.find((s) => s.id === (kind === 'wild' ? this.slot.wild?.symbol : this.slot.scatter?.symbol));
@@ -329,7 +369,7 @@ export class Scene implements ViewHooks {
     // The win lines draw under the reels, and an inverse mask over them hides a line under each
     // winning symbol's hole-filled silhouette: it passes behind the symbol and never shows
     // through a gap in its art. The mask covers the grid plus room for a wowing symbol's overshoot.
-    this.board.addChild(this.lineLayer, this.reels as unknown as Container, this.featurePlaque);
+    this.board.addChild(this.lineLayer, this.reels as unknown as Container, this.featurePlaque, this.addedCoins);
     const gridW = this.reelsN * CELL + (this.reelsN - 1) * GAP;
     const gridH = this.rowsN * CELL + (this.rowsN - 1) * GAP;
     const pad = CELL * 0.4;
@@ -468,6 +508,7 @@ export class Scene implements ViewHooks {
 
   /** Pin the logo and the board where `pins()` puts them (the logo not while the intro drops it in). */
   private fitPins(): void {
+    this.fitHoldAndWin();
     const pins = this.pins();
     if (!gsap.isTweening(this.logo)) this.logoArea.repin(this.logo, pins.logo);
     this.boardArea.repin(this.board, pins.board);

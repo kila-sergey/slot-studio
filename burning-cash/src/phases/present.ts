@@ -175,7 +175,9 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
         await ctx.turbo.delay(700);
       }
 
-      if (model.free?.spins.length) {
+      if (model.holdAndWin) {
+        await ctx.fsm.transition('present-hold-and-win');
+      } else if (model.free?.spins.length) {
         // The feature starts here. The core ends autoplay at this call when the player asked it to
         // stop on a feature, so the bonus waits for them. From here the bonus takes the BONUS GAME
         // turbo switch, and a slam of this spin is cleared: the free spins never play at slam speed.
@@ -266,5 +268,68 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
     },
   };
 
-  return [present, presentFree];
+  const presentHoldAndWin: Phase<SpinModel, Scene, unknown> = {
+    name: 'present-hold-and-win',
+    async enter(ctx) {
+      const round = ctx.round!;
+      const bonus = round.data.holdAndWin!;
+      const wait = (ms: number) => ctx.turbo.delay(round.replay ? Math.min(ms, 160) : ms);
+      ctx.turbo.feature(true);
+      ctx.hud.setHudState('featurePlay');
+      ctx.audio?.music('bonus');
+      try {
+        await deps.overlay?.hideWin(speedOf(ctx));
+        if (ctx.fsm.current !== 'present-hold-and-win') return;
+        deps.overlay?.clear();
+        const added = bonus.coins.filter(coin => coin.added);
+        if (added.length) {
+          await beat(ctx, 'LUCKY TIME', '', round.replay ? 160 : 1000);
+          for (const coin of added) {
+            if (ctx.fsm.current !== 'present-hold-and-win') return;
+            ctx.view.showAddedHoldAndWinCoin(coin, x => money(ctx, x));
+            cue(ctx);
+            await wait(450);
+          }
+          await wait(600);
+          if (ctx.fsm.current !== 'present-hold-and-win') return;
+        }
+        const origins = bonus.coins.map(({ source }) => {
+          const r = ctx.view.cellRect(source.reel, source.row);
+          return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+        });
+        const board = ctx.view.openHoldAndWin(bonus.columnHeights, x => money(ctx, x));
+        board.setAttempts(bonus.initialAttempts);
+        bonus.coins.forEach((coin, i) => board.place(coin, origins[i], round.replay ? 0 : 0.45 * speedOf(ctx)));
+        bonus.initialColumnWins.forEach(prize => board.award(prize));
+        await wait(1400);
+        for (const step of bonus.steps) {
+          if (board.destroyed) return;
+          ctx.turbo.spin();
+          step.newCells.forEach(cell => board.place(cell));
+          step.columnWins.forEach(prize => board.award(prize));
+          board.setAttempts(step.attemptsLeft);
+          await wait(850);
+        }
+        if (board.destroyed) return;
+        ctx.hud.setTotalWin(round.totalWin);
+        await beat(ctx, 'TOTAL WIN', ctx.hud.format(round.totalWin), round.replay ? 160 : 1400);
+        if (board.destroyed) return;
+        await finishAndSettle(ctx, [], { beats: false });
+      } catch (error) {
+        if (ctx.fsm.current === 'present-hold-and-win') cleanHoldAndWin(ctx);
+        throw error;
+      }
+    },
+    exit: cleanHoldAndWin,
+  };
+
+  function cleanHoldAndWin(ctx: Ctx): void {
+    ctx.view.closeHoldAndWin();
+    deps.overlay?.clear();
+    ctx.hud.setHudState('play');
+    ctx.turbo.feature(false);
+    ctx.audio?.music('base');
+  }
+
+  return [present, presentFree, presentHoldAndWin];
 }

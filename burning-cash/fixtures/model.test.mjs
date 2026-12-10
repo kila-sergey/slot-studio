@@ -23,6 +23,8 @@ test('recorded outcomes decode to the configured board, wins and payouts', () =>
     { lines: [0, 1, 5, 15], scatter: 0 },
     { lines: [], scatter: 0.9 },
     { lines: [1], scatter: 0.9 },
+    { lines: [], scatter: 0 },
+    { lines: [], scatter: 0 },
   ];
   assert.equal(books.length, expected.length);
   assert.equal(weights.length, expected.length);
@@ -34,9 +36,9 @@ test('recorded outcomes decode to the configured board, wins and payouts', () =>
     assert.deepEqual(model.base.board, book.events[0].board);
     assert.deepEqual(model.base.wins.map(({ line }) => line), expected[index].lines);
     assert.equal(model.scatter?.win ?? 0, expected[index].scatter);
-    assert.equal(model.holdAndWin, null);
+    assert.equal(model.holdAndWin?.win ?? 0, index >= bonusBook.id ? 26 : 0);
     const shown = model.base.wins.reduce((total, { win }) => total + win, model.scatter?.win ?? 0);
-    assert.ok(Math.abs(shown - multiplier) < 1e-10);
+    assert.ok(Math.abs(shown + (model.holdAndWin?.win ?? 0) - multiplier) < 1e-10);
   }
 });
 
@@ -73,52 +75,49 @@ test('rejects unsupported, misplaced or inconsistent versioned records', () => {
   }
 });
 
-test('Mock RGS delivers and restores the authored Hold & Win round', async (t) => {
-  const files = {
-    'index.json': JSON.stringify({ ...manifest, modes: [{ name: 'base', events: 'books.jsonl', weights: 'weights.csv' }] }),
-    'books.jsonl': [books[0], bonusBook].map((book) => JSON.stringify(book)).join('\n'),
-    // Keep the mock manifest's 80% toy RTP with one 26× record and a losing record.
-    'weights.csv': `0,63,0\n${bonusBook.id},2,${bonusBook.payoutMultiplier}`,
-  };
-  const math = await loadArtifact('https://fixture.invalid/', {
-    fetch: async (url) => {
-      const body = files[new URL(url).pathname.slice(1)];
-      return new Response(body, { status: body === undefined ? 404 : 200 });
-    },
+for (const fixture of ['hold-and-win-direct.json', 'hold-and-win-lucky-time.json']) {
+  const bonusBook = JSON.parse(readFileSync(new URL('./' + fixture, import.meta.url), 'utf8'));
+  test('Mock RGS delivers and restores ' + fixture, async (t) => {
+    const math = await loadArtifact('https://fixture.invalid/', {
+      fetch: async (url) => new Response(readFixture(new URL(url).pathname.slice(1))),
+    });
+    const rgs = new MockRgs({ math, balance: 100, allowedBets: [1], latency: 0 });
+    t.after(() => rgs.dispose());
+    await rgs.connect();
+    const session = await rgs.session();
+    rgs.forceRow('base', bonusBook.id);
+    const response = await rgs.spin({ gameMode: 'base', betIndex: 0 });
+    assert.equal(response.totalWin, 26);
+    assert.equal(response.balance, 125);
+    assert.deepEqual(response.spinResult.payload, bonusBook);
+
+    const model = interpretBook(response.spinResult.payload, {
+      multiplier: response.spinResult.winMultiplier,
+      totalWin: response.totalWin,
+    }, session.gameSettings.config);
+    const feature = model.holdAndWin;
+    assert.deepEqual(feature.columnHeights, [4, 5, 6, 5, 4]);
+    assert.equal(feature.initialAttempts, 3);
+    assert.equal(feature.coins.length, 6);
+    assert.deepEqual(feature.coins.filter(coin => coin.added).map(coin => coin.source),
+      fixture.includes('lucky-time') ? [{ reel: 0, row: 0 }, { reel: 4, row: 0 }] : []);
+    assert.deepEqual(feature.coins[3], { kind: 'coin', source: { reel: 2, row: 2 }, reel: 2, row: 5, added: false, win: 1 });
+    assert.deepEqual(feature.steps.map(({ attemptsLeft }) => attemptsLeft), [2, 3, 3, 2, 1, 0]);
+    assert.deepEqual(feature.steps[1].columnWins, [{ reel: 0, win: 4 }]);
+    assert.deepEqual(feature.steps[2].newCells, [{ reel: 4, row: 0, kind: 'collect', win: 11 }]);
+    assert.equal(feature.endReason, 'attemptsExhausted');
+    assert.equal(feature.win, 26);
+    assert.equal(model.totalWin, response.totalWin);
+
+    const restored = await rgs.session();
+    assert.equal(restored.balance, 125);
+    assert.deepEqual(interpretBook(restored.round.payload, {
+      multiplier: restored.round.winMultiplier,
+      totalWin: restored.round.totalWin,
+    }, restored.gameSettings.config), model);
   });
-  const rgs = new MockRgs({ math, balance: 100, allowedBets: [1], latency: 0 });
-  t.after(() => rgs.dispose());
-  await rgs.connect();
-  const session = await rgs.session();
-  rgs.forceRow('base', 1);
-  const response = await rgs.spin({ gameMode: 'base', betIndex: 0 });
-  assert.equal(response.totalWin, 26);
-  assert.equal(response.balance, 125);
-  assert.deepEqual(response.spinResult.payload, bonusBook);
 
-  const model = interpretBook(response.spinResult.payload, {
-    multiplier: response.spinResult.winMultiplier,
-    totalWin: response.totalWin,
-  }, session.gameSettings.config);
-  const feature = model.holdAndWin;
-  assert.deepEqual(feature.columnHeights, [3, 4, 5, 4, 3]);
-  assert.equal(feature.initialAttempts, 3);
-  assert.equal(feature.coins.length, 6);
-  assert.deepEqual(feature.coins[3], { kind: 'coin', source: { reel: 2, row: 2 }, reel: 2, row: 3, added: false, win: 1 });
-  assert.deepEqual(feature.steps.map(({ attemptsLeft }) => attemptsLeft), [2, 3, 3, 2, 1, 0]);
-  assert.deepEqual(feature.steps[1].columnWins, [{ reel: 0, win: 4 }]);
-  assert.deepEqual(feature.steps[2].newCells, [{ reel: 4, row: 1, kind: 'collect', win: 11 }]);
-  assert.equal(feature.endReason, 'attemptsExhausted');
-  assert.equal(feature.win, 26);
-  assert.equal(model.totalWin, response.totalWin);
-
-  const restored = await rgs.session();
-  assert.equal(restored.balance, 125);
-  assert.deepEqual(interpretBook(restored.round.payload, {
-    multiplier: restored.round.winMultiplier,
-    totalWin: restored.round.totalWin,
-  }, restored.gameSettings.config), model);
-});
+}
 
 test('requires at least six revealed coins for direct entry', () => {
   const belowThreshold = structuredClone(bonusBook);
@@ -132,12 +131,11 @@ test('requires at least six revealed coins for direct entry', () => {
 
   const aboveThreshold = structuredClone(bonusBook);
   aboveThreshold.events[0].board[4][2] = 'COIN';
-  aboveThreshold.events[1].coins.push({ source: { reel: 4, row: 2 }, reel: 4, row: 2, win: 100 });
+  aboveThreshold.events[1].coins.push({ source: { reel: 4, row: 2 }, reel: 4, row: 3, win: 100 });
   aboveThreshold.events[4].newCells[0].win += 100;
-  aboveThreshold.events[4].columnWins.push({ reel: 4, win: 400 });
-  aboveThreshold.payoutMultiplier = 3200;
-  aboveThreshold.events.at(-1).win = 3200;
-  assert.equal(interpretBook(aboveThreshold, { multiplier: 32, totalWin: 32 }, slot).holdAndWin.coins.length, 7);
+  aboveThreshold.payoutMultiplier = 2800;
+  aboveThreshold.events.at(-1).win = 2800;
+  assert.equal(interpretBook(aboveThreshold, { multiplier: 28, totalWin: 28 }, slot).holdAndWin.coins.length, 7);
 });
 
 test('passes through an added sixth coin and an already credited platform payout', () => {
@@ -172,8 +170,8 @@ test('accepts a round that fills the board', () => {
   const book = structuredClone(bonusBook);
   const [reveal, start] = book.events;
   start.columnHeights = [3, 2, 1, 1, 2];
-  start.coins[3].row = 0;
-  start.coins[4].row = 0;
+  const startingRows = [0, 2, 1, 0, 0, 0];
+  start.coins.forEach((coin, i) => { coin.row = startingRows[i]; });
   const lastStep = {
     type: 'holdAndWinStep', attemptsLeft: 3, columnWins: [{ reel: 0, win: 400 }],
     newCells: [
@@ -192,7 +190,7 @@ test('accepts a round that fills the board', () => {
 test('rejects corrupt Hold & Win sequences and amounts', () => {
   const invalidRecords = [
     [(book) => { book.events[1].coins[1].source.row = 0; }, /transfer source/i],
-    [(book) => { book.events[3].newCells[0].row = 0; }, /already occupied/i],
+    [(book) => { book.events[3].newCells[0].row = 1; }, /already occupied/i],
     [(book) => { book.events[3].columnWins[0].reel = 1; }, /column award/i],
     [(book) => { book.events[4].columnWins = book.events[3].columnWins; }, /column award/i],
     [(book) => { book.events[4].attemptsLeft = 1; }, /attempts counter/i],
