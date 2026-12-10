@@ -300,19 +300,34 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
         const board = ctx.view.openHoldAndWin(bonus.columnHeights, x => money(ctx, x));
         board.setAttempts(bonus.initialAttempts);
         bonus.coins.forEach((coin, i) => board.place(coin, origins[i], round.replay ? 0 : 0.45 * speedOf(ctx)));
-        bonus.initialColumnWins.forEach(prize => board.award(prize));
         await wait(1400);
+        if (board.destroyed) return;
+        for (const prize of bonus.initialColumnWins) {
+          await board.awardPrize(prize, wait, speedOf(ctx));
+          if (board.destroyed) return;
+        }
         for (const step of bonus.steps) {
           if (board.destroyed) return;
           ctx.turbo.spin();
-          step.newCells.forEach(cell => board.place(cell));
-          step.columnWins.forEach(prize => board.award(prize));
+          board.setAttempts(Math.max(0, board.attemptsLeft - 1));
+          const speed = round.replay ? 0.08 : speedOf(ctx);
+          await board.spin(wait, speed);
+          if (board.destroyed) return;
+          for (const cell of step.newCells) {
+            cue(ctx);
+            await board.reveal(cell, wait, speed);
+            if (board.destroyed) return;
+          }
           board.setAttempts(step.attemptsLeft);
-          await wait(850);
+          for (const prize of step.columnWins) {
+            await board.awardPrize(prize, wait, speed);
+            if (board.destroyed) return;
+          }
+          await wait(350);
         }
         if (board.destroyed) return;
         ctx.hud.setTotalWin(round.totalWin);
-        await beat(ctx, 'TOTAL WIN', ctx.hud.format(round.totalWin), round.replay ? 160 : 1400);
+        await beat(ctx, bonus.endReason === 'boardFull' ? 'BOARD FULL' : 'TOTAL WIN', ctx.hud.format(round.totalWin), round.replay ? 160 : 1400);
         if (board.destroyed) return;
         await finishAndSettle(ctx, [], { beats: false });
       } catch (error) {

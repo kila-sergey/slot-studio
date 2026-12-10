@@ -25,6 +25,7 @@ test('recorded outcomes decode to the configured board, wins and payouts', () =>
     { lines: [1], scatter: 0.9 },
     { lines: [], scatter: 0 },
     { lines: [], scatter: 0 },
+    { lines: [], scatter: 0 },
   ];
   assert.equal(books.length, expected.length);
   assert.equal(weights.length, expected.length);
@@ -36,7 +37,7 @@ test('recorded outcomes decode to the configured board, wins and payouts', () =>
     assert.deepEqual(model.base.board, book.events[0].board);
     assert.deepEqual(model.base.wins.map(({ line }) => line), expected[index].lines);
     assert.equal(model.scatter?.win ?? 0, expected[index].scatter);
-    assert.equal(model.holdAndWin?.win ?? 0, index >= bonusBook.id ? 26 : 0);
+    assert.equal(model.holdAndWin?.win ?? 0, index >= bonusBook.id ? multiplier : 0);
     const shown = model.base.wins.reduce((total, { win }) => total + win, model.scatter?.win ?? 0);
     assert.ok(Math.abs(shown + (model.holdAndWin?.win ?? 0) - multiplier) < 1e-10);
   }
@@ -118,6 +119,22 @@ for (const fixture of ['hold-and-win-direct.json', 'hold-and-win-lucky-time.json
   });
 
 }
+
+test('full-board fixture preserves Collect sources and awards each completed column', () => {
+  const full = JSON.parse(readFileSync(new URL('./hold-and-win-board-full.json', import.meta.url), 'utf8'));
+  assert.deepEqual(books[full.id], full);
+  const bonus = interpretBook(full, { multiplier: 103, totalWin: 103 }, slot).holdAndWin;
+  const cells = [...bonus.coins, ...bonus.steps.flatMap(step => step.newCells)];
+  const sum = cells.filter(cell => cell.kind === 'coin').reduce((total, cell) => total + cell.win, 0);
+  const collectors = cells.filter(cell => cell.kind === 'collect');
+  assert.equal(cells.length, 24);
+  assert.equal(collectors.length, 2);
+  assert.ok(collectors.every(cell => cell.win === sum));
+  assert.deepEqual(bonus.steps.flatMap(step => step.columnWins).map(prize => prize.reel), [0, 1, 2, 3, 4]);
+  assert.equal(bonus.endReason, 'boardFull');
+  assert.equal(bonus.win, 103);
+  assert.equal(bonus.steps.at(-1).attemptsLeft, 3);
+});
 
 test('requires at least six revealed coins for direct entry', () => {
   const belowThreshold = structuredClone(bonusBook);
