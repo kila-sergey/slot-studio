@@ -53,12 +53,17 @@ import {
 import { drawBackdrop, type BackdropName } from '@artubeplate/core/ui';
 import { plaque } from './plaque';
 import { makeLogo } from './logo';
-import { CANVAS, LOGO_MAX_WIDTH, PINS } from '../layout';
+import {
+  BURNING_CASH_CELL_HEIGHT, BURNING_CASH_CELL_WIDTH, CANVAS, CELL_HEIGHT, GAP, HOLD_AND_WIN_BOTTOM,
+  HOLD_AND_WIN_CELL_HEIGHT, HOLD_AND_WIN_CELL_WIDTH, HOLD_AND_WIN_ENTRY_UPPER_HEIGHT,
+  HOLD_AND_WIN_HEADER, HOLD_AND_WIN_MAX_ROWS, HOLD_AND_WIN_PIN,
+  LOGO_MAX_WIDTH, PINS, holdAndWinPortraitPins,
+} from '../layout';
 import { TileSymbol } from './TileSymbol';
-import { HoldAndWinBoard, makeHoldAndWinCoin } from './HoldAndWinBoard';
+import { HoldAndWinBoard, HoldAndWinCoinSymbol, makeHoldAndWinCoin } from './HoldAndWinBoard';
 import { ArtSymbol } from './ArtSymbol';
 import { symbolOf } from '../game/slot';
-import type { Board, Cell, HoldAndWinTransfer } from '../game/model';
+import { HOLD_AND_WIN_COIN, type Board, type Cell, type HoldAndWinTransfer } from '../game/model';
 
 export interface Rect {
   x: number;
@@ -73,8 +78,6 @@ export type Theme = 'base' | 'free';
 export type Pins = Record<keyof typeof PINS, PinChildArgs>;
 
 const SPEED_BY_LEVEL = ['normal', 'turbo', 'superTurbo'] as const;
-const CELL = 132;
-const GAP = 8;
 const hex = (c: string): number => parseInt(c.replace('#', ''), 16);
 const THEMES: Record<Theme, { backdrop: BackdropName; frame: number; edge: number; edgeAlpha: number }> = {
   base: { backdrop: 'graphite', frame: 0x0b0d11, edge: 0xffffff, edgeAlpha: 0.14 },
@@ -114,11 +117,14 @@ export class Scene implements ViewHooks {
   private readonly logoArea = SmartContainer.canvas(CANVAS, { viewport: this.playArea, label: 'logo-area' });
   private readonly boardArea = SmartContainer.canvas(CANVAS, { viewport: this.playArea, label: 'board-area' });
   /** The pins for the screen as it is now (`pins()`), and the screen they were worked out for. */
-  private fitted: Pins = PINS;
+  private fitted: Pins;
   private fittedFor = '';
+  private readonly defaultPins: Pins;
+  private readonly hasHoldAndWin: boolean;
   private intro: IntroScene | null = null;
-  /** Frame, reels and the feature plaque, pivoting on the grid's centre. */
+  /** Shared coordinate space for the base and Hold & Win grids. */
   private readonly board = new Container({ label: 'board' });
+  private readonly baseBoard = this.board.addChild(new Container({ label: 'base-board' }));
   private readonly game: GameScene;
   private holdAndWinBoard?: HoldAndWinBoard;
   private readonly addedCoins = new Container({ label: 'lucky-time-coins' });
@@ -152,6 +158,10 @@ export class Scene implements ViewHooks {
   private readonly reelsN: number;
   private readonly rowsN: number;
   private readonly ids: string[];
+  private readonly cellWidth: number;
+  private readonly cellHeight: number;
+  private readonly gridWidth: number;
+  private readonly gridHeight: number;
 
   constructor(
     host: HTMLElement,
@@ -165,6 +175,20 @@ export class Scene implements ViewHooks {
     this.reelsN = slot.board.reels;
     this.rowsN = slot.board.rows;
     this.ids = slot.symbols.length ? slot.symbols.map((s) => s.id) : ['A', 'K', 'Q', 'J', 'T'];
+    this.hasHoldAndWin = this.ids.includes(HOLD_AND_WIN_COIN);
+    this.cellWidth = this.hasHoldAndWin ? BURNING_CASH_CELL_WIDTH : CELL_HEIGHT;
+    this.cellHeight = this.hasHoldAndWin ? BURNING_CASH_CELL_HEIGHT : CELL_HEIGHT;
+    this.gridWidth = this.reelsN * (this.cellWidth + GAP) - GAP;
+    this.gridHeight = this.rowsN * (this.cellHeight + GAP) - GAP;
+    this.defaultPins = this.hasHoldAndWin ? {
+      ...PINS,
+      board: HOLD_AND_WIN_PIN,
+      winBox: {
+        ...PINS.winBox,
+        landscape: { ...PINS.winBox.landscape, offsetY: HOLD_AND_WIN_PIN.landscape.offsetY },
+      },
+    } : PINS;
+    this.fitted = this.defaultPins;
     // The title art, shrunk to fit when it is long; the pin sizes and places the holder.
     const title = makeLogo(opts.title);
     title.scale.set(Math.min(1, LOGO_MAX_WIDTH / Math.max(1, title.width)));
@@ -172,7 +196,7 @@ export class Scene implements ViewHooks {
     this.logoArea.pinChildAt(this.logo, PINS.logo);
     this.featurePlaque = plaque('Free spins', 0xb983ff);
     this.featurePlaque.visible = false;
-    this.boardArea.pinChildAt(this.board, PINS.board);
+    this.boardArea.pinChildAt(this.board, this.defaultPins.board);
     this.game = new GameScene(this.boardArea, this.board, () => this.layout());
     if (opts.intro) this.intro = new IntroScene({ ...opts.intro, logo: this.logo });
     this.ready = this.init(host);
@@ -248,28 +272,15 @@ export class Scene implements ViewHooks {
     const symbol = this.addedCoins.addChild(makeHoldAndWinCoin(coin, money));
     const center = this.cellCenter(coin.source);
     symbol.position.set(center.x, center.y);
-    symbol.scale.set(CELL / 116);
   }
 
-  private fitHoldAndWin(): void {
-    const layer = this.holdAndWinBoard;
-    if (!layer) return;
-    layer.fit(this.playArea);
-    const bounds = layer.getBounds();
-    const fit = slideClearOf(bounds, measureHudKeepOut(this.host), {
-      x: this.playArea.x + 12,
-      width: this.playArea.width - 24,
-    });
-    layer.x += fit.dx;
-    layer.scale.set(layer.scale.x * fit.scale);
-  }
-
-  openHoldAndWin(heights: number[], money: (win: number) => string): HoldAndWinBoard {
-    const layer = this.game.addChild(new HoldAndWinBoard(heights, money));
+  openHoldAndWin(heights: number[], coins: HoldAndWinTransfer[], money: (win: number) => string, duration: number): HoldAndWinBoard {
+    const layer = this.board.addChild(new HoldAndWinBoard(heights, this.rowsN, money, duration));
     this.holdAndWinBoard = layer;
-    this.fitHoldAndWin();
-    this.board.visible = false;
+    for (const coin of coins) layer.place(coin, this.cellCenter(coin.source), duration);
+    this.baseBoard.visible = false;
     this.logo.visible = false;
+    layer.startEntry();
     return layer;
   }
 
@@ -277,7 +288,7 @@ export class Scene implements ViewHooks {
     for (const child of this.addedCoins.removeChildren()) child.destroy({ children: true });
     this.holdAndWinBoard?.close();
     this.holdAndWinBoard = undefined;
-    this.board.visible = true;
+    this.baseBoard.visible = true;
     this.logo.visible = true;
   }
 
@@ -310,7 +321,7 @@ export class Scene implements ViewHooks {
     this.blitter = new Blitter(this.fx, this.app.ticker);
     this.director.foreground.addChild(this.logoArea);
     this.app.stage.addChild(this.fx); // win labels + announcer, above every scene
-    this.board.addChild(this.frame);
+    this.baseBoard.addChild(this.frame);
 
     // Symbol art: a frame named `sym-<id>` in a raw-assets spritesheet (the asset pipeline packs
     // it, hashes it and picks @0.5x/@1x, avif/webp per device), else the config's `image` URL
@@ -334,7 +345,7 @@ export class Scene implements ViewHooks {
     this.reels = new ReelSetBuilder()
       .reels(this.reelsN)
       .visibleCells(this.rowsN)
-      .symbolSize(CELL, CELL)
+      .symbolSize(this.cellWidth, this.cellHeight)
       .symbolGap(GAP, GAP)
       // Declaring any profile replaces the built-in set, so register all three the speed maps to.
       .speed('normal', SpeedPresets.NORMAL)
@@ -353,6 +364,7 @@ export class Scene implements ViewHooks {
               const glyph = Assets.cache.has(`glyph-${id}`) ? Texture.from(`glyph-${id}`) : null;
               if (glyph) return new ArtSymbol({ tile: Assets.cache.has(`tile-${id}`) ? Texture.from(`tile-${id}`) : null, glyph });
               if (texture) return new ArtSymbol({ glyph: texture });
+              if (id === HOLD_AND_WIN_COIN) return new HoldAndWinCoinSymbol();
               return new TileSymbol({ color, label: s.label ?? s.id });
             },
             cache,
@@ -369,18 +381,16 @@ export class Scene implements ViewHooks {
     // The win lines draw under the reels, and an inverse mask over them hides a line under each
     // winning symbol's hole-filled silhouette: it passes behind the symbol and never shows
     // through a gap in its art. The mask covers the grid plus room for a wowing symbol's overshoot.
-    this.board.addChild(this.lineLayer, this.reels as unknown as Container, this.featurePlaque, this.addedCoins);
-    const gridW = this.reelsN * CELL + (this.reelsN - 1) * GAP;
-    const gridH = this.rowsN * CELL + (this.rowsN - 1) * GAP;
-    const pad = CELL * 0.4;
+    this.baseBoard.addChild(this.lineLayer, this.reels as unknown as Container, this.featurePlaque, this.addedCoins);
+    const pad = CELL_HEIGHT * 0.4;
     this.lineMask = new SilhouetteMask({
       renderer: this.app.renderer,
       ticker: this.app.ticker,
       layer: this.lineLayer,
       space: this.board,
-      area: { x: -pad, y: -pad, width: gridW + 2 * pad, height: gridH + 2 * pad },
+      area: { x: -pad, y: -pad, width: this.gridWidth + 2 * pad, height: this.gridHeight + 2 * pad },
     });
-    this.lines = new LineShow({ layer: this.lineLayer, center: (c) => this.cellCenter(c), cell: CELL, onCells: (cells) => this.maskCells(cells) });
+    this.lines = new LineShow({ layer: this.lineLayer, center: (c) => this.cellCenter(c), cell: this.cellHeight, onCells: (cells) => this.maskCells(cells) });
     // Sound: a thunk as each reel lands, a chime when a scatter is among its symbols.
     const scatterId = this.slot.symbols.find((s) => s.kind === 'scatter')?.id;
     this.reels.events.on('spin:start', () => {
@@ -449,17 +459,32 @@ export class Scene implements ViewHooks {
     }
     this.intro?.resize(w, h);
 
-    const gridW = this.reelsN * CELL + (this.reelsN - 1) * GAP;
-    const gridH = this.rowsN * CELL + (this.rowsN - 1) * GAP;
     // Pivot on the grid's centre: the pin places that point, and the reveal scales around it.
-    this.board.pivot.set(gridW / 2, gridH / 2);
-    this.featurePlaque.position.set(gridW / 2, -20);
+    this.board.pivot.set(this.gridWidth / 2, this.gridHeight / 2);
+    this.featurePlaque.position.set(this.gridWidth / 2, -20);
     this.frame
       .clear()
-      .roundRect(-20, -20, gridW + 40, gridH + 40, 28)
+      .roundRect(-20, -20, this.gridWidth + 40, this.gridHeight + 40, 28)
       .fill({ color: t.frame, alpha: 0.9 })
       .stroke({ color: t.edge, alpha: t.edgeAlpha, width: this.theme === 'free' ? 3 : 2 });
     this.playArea.refresh(true);
+  }
+
+  /** Bounds of both grids, relative to their shared pivot, including headers and the base frame. */
+  private boardFootprint(): { width: number; above: number; below: number; baseBelow: number } {
+    const halfGrid = this.gridHeight / 2;
+    const frameWidth = this.gridWidth + 40;
+    const baseBelow = halfGrid + 20;
+    if (!this.hasHoldAndWin) return { width: frameWidth, above: baseBelow, below: baseBelow, baseBelow };
+    const bonusWidth = this.reelsN * (HOLD_AND_WIN_CELL_WIDTH + GAP) - GAP;
+    const bonusHeight = HOLD_AND_WIN_MAX_ROWS * (HOLD_AND_WIN_CELL_HEIGHT + GAP) - GAP;
+    const entryAbove = Math.max(0, HOLD_AND_WIN_MAX_ROWS - this.rowsN) * (HOLD_AND_WIN_ENTRY_UPPER_HEIGHT + GAP);
+    return {
+      width: Math.max(frameWidth, bonusWidth + 2),
+      above: halfGrid + Math.max(entryAbove, bonusHeight - HOLD_AND_WIN_BOTTOM + HOLD_AND_WIN_HEADER),
+      below: Math.max(baseBelow, HOLD_AND_WIN_BOTTOM - halfGrid),
+      baseBelow,
+    };
   }
 
   /**
@@ -471,36 +496,50 @@ export class Scene implements ViewHooks {
    */
   pins(): Pins {
     const area = { x: this.playArea.x, y: this.playArea.y, width: this.playArea.width, height: this.playArea.height };
+    const portrait = this.host && this.host.clientHeight > this.host.clientWidth;
     const [dw, dh] = CANVAS.landscape;
     const fit = Math.min(area.width / dw, area.height / dh);
     // The controls over the play area in the landscape canvas's units: none on an upright phone or a desktop.
-    const keep = this.host && fit > 0 ? inCanvasUnits(measureHudKeepOut(this.host), area, [dw, dh]) : [];
-    const key = `${Math.round(area.width)}x${Math.round(area.height)} ${rectsKey(keep)}`;
+    const keep = !portrait && this.host && fit > 0 ? inCanvasUnits(measureHudKeepOut(this.host), area, [dw, dh]) : [];
+    const key = `${Math.round(area.width)}x${Math.round(area.height)} ${portrait ? 'portrait' : rectsKey(keep)}`;
     if (key === this.fittedFor) return this.fitted;
     this.fittedFor = key;
-    this.fitted = PINS;
-    if (!keep.length) return PINS;
+    const pins = this.defaultPins;
+    this.fitted = pins;
+    if (portrait && this.hasHoldAndWin && fit > 0) {
+      const { orientation, board, winBox } = holdAndWinPortraitPins(area.width, area.height, this.boardFootprint());
+      this.fitted = {
+        ...pins,
+        board: { ...pins.board, [orientation]: board },
+        winBox: { ...pins.winBox, [orientation]: winBox },
+      };
+      return this.fitted;
+    }
+    if (!keep.length) return pins;
     const slack = 11 / fit; // a piece that only comes near a control (into its 8px margin, 3px past it) stays put
     const visibleW = area.width / fit;
     const visibleH = area.height / fit;
     const left = -(visibleW - dw) / 2; // the screen's edges in canvas units
     const top = -(visibleH - dh) / 2;
     // The board's frame where its pin puts it; it slides out of the lane's way, 48 units in from the screen's edges.
-    const { offsetY, scale } = PINS.board.landscape;
-    const w = (this.reelsN * CELL + (this.reelsN - 1) * GAP + 40) * scale;
-    const h = (this.rowsN * CELL + (this.rowsN - 1) * GAP + 40) * scale;
-    const { dx, scale: k } = slideClearOf({ x: dw / 2 - w / 2, y: dh / 2 + offsetY - h / 2, width: w, height: h }, keep, { x: left + 48, width: visibleW - 96 }, { slack });
-    const board = { x: dw / 2 + dx - (w * k) / 2, y: dh / 2 + offsetY - (h * k) / 2, width: w * k, height: h * k };
+    const { offsetY, scale } = this.hasHoldAndWin ? HOLD_AND_WIN_PIN.landscape : PINS.board.landscape;
+    const footprint = this.boardFootprint();
+    const w = footprint.width * scale;
+    const anchorY = dh / 2 + offsetY;
+    const boardTop = footprint.above * scale;
+    const h = (footprint.above + footprint.below) * scale;
+    const { dx, scale: k } = slideClearOf({ x: dw / 2 - w / 2, y: anchorY - boardTop, width: w, height: h }, keep, { x: left + 48, width: visibleW - 96 }, { slack, anchorY });
+    const board = { x: dw / 2 + dx - (w * k) / 2, y: anchorY - boardTop * k, width: w * k, height: h * k };
     // The logo out of the coin's way: up, or right short of the board.
     const line = 44 / fit; // the HUD's top line: the clock, the title, the max win
     const room = { x: left, y: top + line, width: visibleW, height: visibleH - line };
     const logo = pinClearOfHud(PINS.logo, this.logo.getLocalBounds(), keep, room, [dw, dh], 'landscape', { ways: ['up', 'right'], slack, avoid: [board] });
-    if (dx === 0 && k === 1 && logo === PINS.logo) return PINS;
+    if (dx === 0 && k === 1 && logo === PINS.logo) return pins;
     const grow = Math.sqrt(k); // the win box and the banner shrink a little with the board
     this.fitted = {
       logo,
-      board: { ...PINS.board, landscape: { offsetX: dx, offsetY, scale: scale * k } },
-      winBox: { ...PINS.winBox, landscape: { ...PINS.winBox.landscape, offsetX: dx, scale: PINS.winBox.landscape.scale * grow } },
+      board: { ...pins.board, landscape: { offsetX: dx, offsetY, scale: scale * k } },
+      winBox: { ...pins.winBox, landscape: { ...pins.winBox.landscape, offsetX: dx, scale: PINS.winBox.landscape.scale * grow } },
       banner: { ...PINS.banner, landscape: { ...PINS.banner.landscape, offsetX: dx, scale: PINS.banner.landscape.scale * grow } },
     };
     return this.fitted;
@@ -508,7 +547,6 @@ export class Scene implements ViewHooks {
 
   /** Pin the logo and the board where `pins()` puts them (the logo not while the intro drops it in). */
   private fitPins(): void {
-    this.fitHoldAndWin();
     const pins = this.pins();
     if (!gsap.isTweening(this.logo)) this.logoArea.repin(this.logo, pins.logo);
     this.boardArea.repin(this.board, pins.board);
@@ -789,6 +827,9 @@ export class Scene implements ViewHooks {
 
   /** A cell's centre in board units (the lines draw there, under the reels). */
   private cellCenter(c: Cell): { x: number; y: number } {
-    return { x: c.reel * (CELL + GAP) + CELL / 2, y: c.row * (CELL + GAP) + CELL / 2 };
+    return {
+      x: c.reel * (this.cellWidth + GAP) + this.cellWidth / 2,
+      y: c.row * (this.cellHeight + GAP) + this.cellHeight / 2,
+    };
   }
 }

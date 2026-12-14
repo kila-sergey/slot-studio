@@ -24,6 +24,45 @@ export const CANVAS: { portrait: [number, number]; landscape: [number, number] }
   landscape: [1920, 1000],
 };
 
+export const CELL_HEIGHT = 132;
+export const BURNING_CASH_CELL_WIDTH = 201;
+export const BURNING_CASH_CELL_HEIGHT = 182;
+export const HOLD_AND_WIN_CELL_WIDTH = 212;
+export const HOLD_AND_WIN_CELL_HEIGHT = 144;
+export const HOLD_AND_WIN_ENTRY_UPPER_HEIGHT = 110;
+/** Bottom of the expanded grid, in base grid coordinates. */
+export const HOLD_AND_WIN_BOTTOM = 607;
+/** Room above the tallest column for its prize. */
+export const HOLD_AND_WIN_HEADER = 30;
+export const GAP = 8;
+export const HOLD_AND_WIN_MAX_ROWS = 6;
+
+/** Leave room for Hold & Win above the base reels in both orientations. */
+export const HOLD_AND_WIN_PIN = {
+  portrait: { offsetY: 215, scale: 0.90 },
+  landscape: { offsetY: 207, scale: 1.03 },
+} satisfies PinChildArgs;
+
+/** Match the wide phone's reel proportions, leaving space for the HUD on shorter screens. */
+export function holdAndWinPortraitPins(width: number, height: number, board: { above: number; below: number; baseBelow: number }) {
+  const orientation = height > width ? 'portrait' : 'landscape';
+  const [canvasWidth, canvasHeight] = CANVAS[orientation];
+  const fit = Math.min(width / canvasWidth, height / canvasHeight);
+  const top = 32; // compliance line
+  const bottom = height - 12;
+  const portrait = HOLD_AND_WIN_PIN.portrait;
+  const widthScale = width / CANVAS.portrait[0] * portrait.scale;
+  const scale = Math.min(widthScale, Math.max(1, bottom - top) / (board.above + board.below));
+  const center = height / 2;
+  const anchor = Math.max(top + board.above * scale, Math.min(center + portrait.offsetY * fit, bottom - board.below * scale));
+  const winY = Math.max(center + 550 * fit, anchor + board.baseBelow * scale + 24);
+  return {
+    orientation,
+    board: { offsetY: (anchor - center) / fit, scale: scale / fit },
+    winBox: { offsetY: (Math.min(height - 24, winY) - center) / fit, scale: PINS.winBox.portrait.scale },
+  };
+}
+
 export const PINS = {
   /** The game's name (the logo), hanging from the top edge. */
   logo: { valign: 'top', portrait: { offsetY: 230, scale: 1 }, landscape: { offsetY: 80, scale: 1 } },

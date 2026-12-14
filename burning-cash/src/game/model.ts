@@ -134,7 +134,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const isIndex = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const isPositiveInt = (value: unknown): value is number => isIndex(value) && value > 0;
 const BASE_EVENT_ORDER = ['reveal', 'winInfo', 'scatterWin'] as const;
-const HOLD_AND_WIN_COIN = 'COIN';
+export const HOLD_AND_WIN_COIN = 'COIN';
 const HOLD_AND_WIN_MIN_COINS = 6;
 
 function cellAt(value: unknown, heights: readonly number[]): Cell {

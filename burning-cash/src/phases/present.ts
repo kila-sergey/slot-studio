@@ -293,15 +293,11 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
           await wait(600);
           if (ctx.fsm.current !== 'present-hold-and-win') return;
         }
-        const origins = bonus.coins.map(({ source }) => {
-          const r = ctx.view.cellRect(source.reel, source.row);
-          return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
-        });
-        const board = ctx.view.openHoldAndWin(bonus.columnHeights, x => money(ctx, x));
+        const board = ctx.view.openHoldAndWin(bonus.columnHeights, bonus.coins, x => money(ctx, x), round.replay ? 0 : 0.45 * speedOf(ctx));
         board.setAttempts(bonus.initialAttempts);
-        bonus.coins.forEach((coin, i) => board.place(coin, origins[i], round.replay ? 0 : 0.45 * speedOf(ctx)));
         await wait(1400);
         if (board.destroyed) return;
+        board.finishEntry();
         for (const prize of bonus.initialColumnWins) {
           await board.awardPrize(prize, wait, speedOf(ctx));
           if (board.destroyed) return;

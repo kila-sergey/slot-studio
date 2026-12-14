@@ -1,35 +1,72 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { gsap } from 'gsap';
+import { ReelSymbol } from 'pixi-reels';
 import type { HoldAndWinCell, HoldAndWinColumnWin } from '../game/model';
+import {
+  BURNING_CASH_CELL_HEIGHT as BASE_HEIGHT, BURNING_CASH_CELL_WIDTH as BASE_WIDTH, GAP, HOLD_AND_WIN_BOTTOM,
+  HOLD_AND_WIN_CELL_HEIGHT as CELL_HEIGHT, HOLD_AND_WIN_CELL_WIDTH as CELL_WIDTH, HOLD_AND_WIN_ENTRY_UPPER_HEIGHT,
+} from '../layout';
 
-const WIDTH = 116;
-const HEIGHT = 88;
+const COLUMN_PITCH = CELL_WIDTH + GAP;
+const ROW_PITCH = CELL_HEIGHT + GAP;
+const COIN_INSET = 4;
+const AMOUNT_MAX_WIDTH = CELL_WIDTH - 24;
 
 function caption(value: string, size: number, color: number): Text {
   return new Text({ text: value, anchor: 0.5, style: { fontFamily: 'Montserrat', fontWeight: '800', fontSize: size, fill: color } });
 }
 
-export function makeHoldAndWinCoin(cell: HoldAndWinCell, money: (win: number) => string): Container {
-  const coin = new Container({ label: cell.kind });
-  const collect = cell.kind === 'collect';
+function makeCoinTile(collect: boolean, text: string, cellWidth: number, cellHeight: number): Container {
+  const coin = new Container({ label: collect ? 'collect' : 'coin' });
   const edge = collect ? 0x95ead9 : 0xffda86;
-  coin.addChild(new Graphics().roundRect(-51, -36, 102, 72, 22)
+  const width = cellWidth - COIN_INSET * 2;
+  const height = cellHeight - COIN_INSET * 2;
+  coin.addChild(new Graphics().roundRect(-width / 2, -height / 2, width, height, 22)
     .fill(collect ? 0x174e49 : 0x71431d).stroke({ width: 3, color: edge }));
-  if (collect) coin.addChild(caption('COLLECT', 13, edge)).y = -18;
-  const amount = coin.addChild(caption(money(cell.win), 24, 0xfff3d9));
+  if (collect) coin.addChild(caption('COLLECT', 16, edge)).y = -22;
+  const amount = coin.addChild(caption(text, 32, 0xfff3d9));
   amount.label = 'amount';
-  amount.y = collect ? 8 : 0;
-  amount.scale.set(Math.min(1, 92 / amount.width));
+  amount.y = collect ? 10 : 0;
+  amount.scale.set(Math.min(1, (cellWidth - 24) / amount.width));
   return coin;
+}
+
+export function makeHoldAndWinCoin(cell: HoldAndWinCell, money: (win: number) => string): Container {
+  return makeCoinTile(cell.kind === 'collect', money(cell.win), BASE_WIDTH, BASE_HEIGHT);
+}
+
+/** The base reel uses the same tile as the bonus before the amount is shown. */
+export class HoldAndWinCoinSymbol extends ReelSymbol {
+  private readonly tile = this.view.addChild(makeCoinTile(false, 'COIN', BASE_WIDTH, BASE_HEIGHT));
+
+  protected onActivate(): void {}
+  protected onDeactivate(): void {}
+  async playWin(): Promise<void> {}
+  stopAnimation(): void {}
+
+  resize(width: number, height: number): void {
+    this.tile.position.set(width / 2, height / 2);
+    this.tile.scale.set(Math.min(width / BASE_WIDTH, height / BASE_HEIGHT));
+  }
+}
+
+class BonusCell extends Container {
+  constructor(x: number, y: number, label: string) {
+    super({ x, y, label });
+    this.addChild(new Graphics().roundRect(-CELL_WIDTH / 2, -CELL_HEIGHT / 2, CELL_WIDTH, CELL_HEIGHT, 9)
+      .fill(0x282522).stroke({ width: 2, color: 0x876b40 }));
+  }
+
+  trace(graphics: Graphics): Graphics {
+    return graphics.roundRect(this.x - CELL_WIDTH / 2, this.y - CELL_HEIGHT / 2, CELL_WIDTH, CELL_HEIGHT, 9);
+  }
 }
 
 /** Coordinates within each column start at its top. All columns share the same baseline. */
 export class HoldAndWinBoard extends Container {
-  private readonly cells: Container[][];
+  private readonly cells: BonusCell[][];
   private readonly attempts = caption('', 26, 0xffdd98);
-  private readonly gridWidth: number;
-  private readonly gridHeight: number;
-  private readonly flights = gsap.timeline();
+  private readonly entry = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
   private readonly occupied = new Map<string, { cell: HoldAndWinCell; symbol: Container }>();
   private readonly tweens = new Set<gsap.core.Tween>();
 
@@ -43,7 +80,7 @@ export class HoldAndWinBoard extends Container {
     const amount = symbol.getChildByLabel('amount') as Text;
     amount.text = this.money(win);
     amount.scale.set(1);
-    amount.scale.set(Math.min(1, 92 / amount.width));
+    amount.scale.set(Math.min(1, AMOUNT_MAX_WIDTH / amount.width));
   }
 
   /** Only unoccupied cells scroll. The recorded result is applied after all motion stops. */
@@ -54,16 +91,17 @@ export class HoldAndWinBoard extends Container {
       for (const [row, target] of column.entries()) {
         if (this.occupied.has(`${reel}:${row}`)) continue;
         const roller = target.addChild(new Container({ label: 'rolling' }));
-        const mask = roller.addChild(new Graphics().rect(-52, -37, 104, 74).fill(0xffffff));
+        const mask = roller.addChild(new Graphics()
+          .rect(-CELL_WIDTH / 2 + 4, -CELL_HEIGHT / 2 + 4, CELL_WIDTH - 8, CELL_HEIGHT - 8).fill(0xffffff));
         const strip = roller.addChild(new Container());
         strip.mask = mask;
         for (let i = -1; i <= 1; i++) {
           const ghost = strip.addChild(new Graphics()
-            .circle(0, i * HEIGHT, 26).stroke({ width: 4, color: 0xcda668, alpha: 0.65 })
-            .circle(0, i * HEIGHT, 16).stroke({ width: 2, color: 0xcda668, alpha: 0.3 }));
+            .circle(0, i * CELL_HEIGHT, 26).stroke({ width: 4, color: 0xcda668, alpha: 0.65 })
+            .circle(0, i * CELL_HEIGHT, 16).stroke({ width: 2, color: 0xcda668, alpha: 0.3 }));
           ghost.scale.x = 0.8;
         }
-        motion.push(this.animate(strip, { y: HEIGHT, duration: 0.22 * speed, repeat: -1, ease: 'none' }));
+        motion.push(this.animate(strip, { y: CELL_HEIGHT, duration: 0.22 * speed, repeat: -1, ease: 'none' }));
         rollers.push(roller);
       }
     }
@@ -114,9 +152,7 @@ export class HoldAndWinBoard extends Container {
   async awardPrize(prize: HoldAndWinColumnWin, wait: (ms: number) => Promise<void>, speed: number): Promise<void> {
     this.award(prize);
     const light = this.addChild(new Graphics());
-    for (const target of this.cells[prize.reel]!) {
-      light.roundRect(target.x - WIDTH / 2 + 2, target.y - HEIGHT / 2 + 2, WIDTH - 4, HEIGHT - 4, 9);
-    }
+    for (const target of this.cells[prize.reel]!) target.trace(light);
     light.fill({ color: 0xffdc83, alpha: 0.45 });
     const flash = this.animate(light, { alpha: 0, duration: 0.45 * speed });
     await wait(480);
@@ -125,27 +161,39 @@ export class HoldAndWinBoard extends Container {
     if (!light.destroyed) light.destroy();
   }
 
-  constructor(heights: number[], private readonly money: (win: number) => string) {
+  constructor(heights: number[], baseRows: number, private readonly money: (win: number) => string, duration: number) {
     super({ label: 'hold-and-win' });
-    this.gridWidth = heights.length * WIDTH;
-    this.gridHeight = Math.max(...heights) * HEIGHT;
-    const frame = this.addChild(new Graphics());
+    const basePitch = BASE_WIDTH + GAP;
+    const gridCenter = (heights.length * basePitch - GAP) / 2;
+    const bottom = HOLD_AND_WIN_BOTTOM + (baseRows - 3) * (BASE_HEIGHT + GAP);
+    const gridTop = bottom - (Math.max(...heights) * ROW_PITCH - GAP);
     this.cells = heights.map((height, reel) => Array.from({ length: height }, (_, row) => {
-      const cell = this.addChild(new Container({ label: `cell-${reel}-${row}` }));
-      cell.position.set((reel + 0.5) * WIDTH, this.gridHeight - (height - row - 0.5) * HEIGHT);
-      frame.roundRect(cell.x - WIDTH / 2 + 2, cell.y - HEIGHT / 2 + 2, WIDTH - 4, HEIGHT - 4, 9)
-        .fill(0x282522).stroke({ width: 2, color: 0x876b40 });
+      const x = gridCenter + (reel - (heights.length - 1) / 2) * COLUMN_PITCH;
+      const y = bottom - (height - 1 - row) * ROW_PITCH - CELL_HEIGHT / 2;
+      const cell = this.addChild(new BonusCell(x, y, `cell-${reel}-${row}`));
+      if (duration > 0) {
+        // The first frame shares the base grid. Then the rows ease into the bonus spacing.
+        const baseRow = baseRows - height + row;
+        const startHeight = baseRow < 0 ? HOLD_AND_WIN_ENTRY_UPPER_HEIGHT : BASE_HEIGHT;
+        cell.position.set(reel * basePitch + BASE_WIDTH / 2, baseRow * (startHeight + GAP) + startHeight / 2);
+        cell.scale.set(BASE_WIDTH / CELL_WIDTH, startHeight / CELL_HEIGHT);
+        this.entry.to(cell.position, { x, y, duration }, 0);
+        this.entry.to(cell.scale, { x: 1, y: 1, duration }, 0);
+      }
       return cell;
     }));
+    const headerY = gridTop + CELL_HEIGHT / 2;
     const title = this.addChild(caption('HOLD & WIN', 32, 0xffe6ac));
-    title.position.set(this.gridWidth / 2, -48);
-    this.addChild(this.attempts).position.set(this.gridWidth / 2, this.gridHeight + 28);
+    title.position.set(gridCenter - COLUMN_PITCH, headerY);
+    this.addChild(this.attempts).position.set(gridCenter + COLUMN_PITCH, headerY);
   }
 
-  fit(area: { x: number; y: number; width: number; height: number }): void {
-    this.pivot.set(this.gridWidth / 2, this.gridHeight / 2 - 12);
-    this.position.set(area.x + area.width / 2, area.y + area.height / 2);
-    this.scale.set(Math.min(area.width * 0.88 / this.gridWidth, area.height * 0.84 / (this.gridHeight + 120)));
+  startEntry(): void {
+    this.entry.play();
+  }
+
+  finishEntry(): void {
+    this.entry.progress(1).pause();
   }
 
   attemptsLeft = 0;
@@ -157,23 +205,23 @@ export class HoldAndWinBoard extends Container {
 
   place(cell: HoldAndWinCell, from?: { x: number; y: number }, duration = 0): void {
     const target = this.cells[cell.reel]![cell.row]!;
-    const coin = target.addChild(makeHoldAndWinCoin(cell, this.money));
+    const coin = target.addChild(makeCoinTile(cell.kind === 'collect', this.money(cell.win), CELL_WIDTH, CELL_HEIGHT));
     this.occupied.set(`${cell.reel}:${cell.row}`, { cell, symbol: coin });
-    if (from && duration > 0) {
-      const start = target.toLocal(from);
-      this.flights.from(coin, { x: start.x, y: start.y, duration, ease: 'power2.inOut' }, 0);
+    if (from && duration > 0 && (target.x !== from.x || target.y !== from.y)) {
+      coin.position.set((from.x - target.x) / target.scale.x, (from.y - target.y) / target.scale.y);
+      this.entry.to(coin.position, { x: 0, y: 0, duration }, 0);
     }
   }
 
   award(prize: HoldAndWinColumnWin): void {
     const top = this.cells[prize.reel]![0]!;
     const badge = this.addChild(caption(`+${this.money(prize.win)}`, 20, 0xffdc83));
-    badge.scale.set(Math.min(1, (WIDTH - 6) / badge.width));
-    badge.position.set(top.x, top.y - HEIGHT / 2 - 14);
+    badge.scale.set(Math.min(1, (CELL_WIDTH - 6) / badge.width));
+    badge.position.set(top.x, top.y - CELL_HEIGHT / 2 - 14);
   }
 
   close(): void {
-    this.flights.kill();
+    this.entry.kill();
     for (const tween of this.tweens) tween.kill();
     this.tweens.clear();
     this.occupied.clear();
