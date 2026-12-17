@@ -1,7 +1,7 @@
 // The reels — a pixi-reels board built FROM THE MATH's slot config (reels × rows, the symbol set),
-// wrapped in a motion-blur snapshot while they spin. A symbol with `image` in the config is drawn
+// using cached symbol snapshots while they spin. A symbol with `image` in the config is drawn
 // from that picture; the rest get placeholder tiles (`TileSymbol`: colour + label in the game's
-// font). For animated art, swap the inner symbol for an AnimatedSpriteSymbol / SpineSymbol.
+// font). The inner symbol is the integration point for future Spine art.
 //
 // It implements the core's view hooks (`onSpinStart` — the reels start the moment a round begins,
 // before the server answers; `onSpinAbort`; `slamStop`; `whenPlayable` — the intro holds the game
@@ -21,10 +21,9 @@
 
 import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { gsap } from 'gsap';
-import { ReelSetBuilder, SpeedPresets, SpinTextureCache, StaticSpinSymbol, WinPresenter, anticipationForScatters, type ReelSet, type Win } from 'pixi-reels';
+import { ReelSetBuilder, SpeedPresets, SpinTextureCache, StaticSpinSymbol, StartPhase, StopPhase, WinPresenter, anticipationForScatters, prewarmSpinTextures, type ReelSet, type Win } from 'pixi-reels';
 import type { AudioLoop, AudioPort, TurboState, ViewHooks } from '@artubeplate/core';
 import { Blitter, LineShow, SilhouetteMask } from '@artubeplate/core/fx';
-import { motion } from '@artubeplate/core/motion';
 import type { SlotConfig } from '@artubeplate/core/rules';
 import { KIND_COLORS, symbolTile } from '@artubeplate/core/rules';
 import {
@@ -44,7 +43,6 @@ import {
   slideClearOf,
   pinClearOfHud,
   rectsKey,
-  slamReels,
   type BonusIntroOptions,
   type IntroSceneOptions,
   type PinChildArgs,
@@ -62,6 +60,11 @@ import {
 import { TileSymbol } from './TileSymbol';
 import { HoldAndWinBoard, HoldAndWinCoinSymbol, makeHoldAndWinCoin } from './HoldAndWinBoard';
 import { ArtSymbol } from './ArtSymbol';
+import {
+  BASE_REEL_SPEED, BASE_SUPER_TURBO_REEL_SPEED, BASE_TURBO_REEL_SPEED,
+  BaseReelStopPhase, BaseSuperTurboStartPhase,
+  baseReelSpeed, baseSuperTurboReelSpeed, baseTurboReelSpeed,
+} from './base-reel-speed';
 import { symbolOf } from '../game/slot';
 import { HOLD_AND_WIN_COIN, type Board, type Cell, type HoldAndWinTransfer } from '../game/model';
 
@@ -77,7 +80,7 @@ export type Theme = 'base' | 'free';
 /** Where the logo, the board, the win box and the banner go (../layout's PINS, or `Scene.pins()`). */
 export type Pins = Record<keyof typeof PINS, PinChildArgs>;
 
-const SPEED_BY_LEVEL = ['normal', 'turbo', 'superTurbo'] as const;
+const BASE_SPEED_BY_LEVEL: readonly string[] = [BASE_REEL_SPEED, BASE_TURBO_REEL_SPEED, BASE_SUPER_TURBO_REEL_SPEED];
 const hex = (c: string): number => parseInt(c.replace('#', ''), 16);
 const THEMES: Record<Theme, { backdrop: BackdropName; frame: number; edge: number; edgeAlpha: number }> = {
   base: { backdrop: 'graphite', frame: 0x0b0d11, edge: 0xffffff, edgeAlpha: 0.14 },
@@ -139,7 +142,7 @@ export class Scene implements ViewHooks {
   private flasher!: WinPresenter;
   /** Cycles the wins line by line while the game is idle, until the next spin. */
   private cycler!: WinPresenter;
-  /** The win lines, in board units under the reels: the core's LineShow draws them (`showLines`, `runLine`), masked out under the winning symbols' silhouettes. */
+  /** Win lines in board units, masked under the winning symbols' silhouettes. */
   private readonly lineLayer = new Container({ label: 'lines' });
   private lines: LineShow | null = null;
   private lineMask: SilhouetteMask | null = null;
@@ -170,8 +173,6 @@ export class Scene implements ViewHooks {
     opts: { title: string; intro?: Omit<IntroSceneOptions, 'logo'> | null; audio?: AudioPort | null },
   ) {
     this.audio = opts.audio ?? null;
-    // The symbols wow on the studio's motion rig: its clock is the turbo's (a slam-stop makes the scaled beats near-instant).
-    motion.speed = () => (turbo.skipped ? 0.05 : turbo.speed);
     this.reelsN = slot.board.reels;
     this.rowsN = slot.board.rows;
     this.ids = slot.symbols.length ? slot.symbols.map((s) => s.id) : ['A', 'K', 'Q', 'J', 'T'];
@@ -347,29 +348,43 @@ export class Scene implements ViewHooks {
       .visibleCells(this.rowsN)
       .symbolSize(this.cellWidth, this.cellHeight)
       .symbolGap(GAP, GAP)
-      // Declaring any profile replaces the built-in set, so register all three the speed maps to.
+      // Declaring a profile replaces the built-in set. Register every mode the scene selects.
       .speed('normal', SpeedPresets.NORMAL)
       .speed('turbo', SpeedPresets.TURBO)
       .speed('superTurbo', SpeedPresets.SUPER_TURBO)
+      .speed(BASE_REEL_SPEED, baseReelSpeed(this.cellHeight + GAP))
+      .speed(BASE_TURBO_REEL_SPEED, baseTurboReelSpeed(this.cellHeight + GAP))
+      .speed(BASE_SUPER_TURBO_REEL_SPEED, baseSuperTurboReelSpeed(this.cellHeight + GAP))
+      .phases((factory) => {
+        factory.registerFactory('start', (reel, speed) =>
+          speed.name === BASE_SUPER_TURBO_REEL_SPEED ? new BaseSuperTurboStartPhase(reel, speed) : new StartPhase(reel, speed),
+        );
+        factory.registerFactory('stop', (reel, speed) =>
+          BASE_SPEED_BY_LEVEL.includes(speed.name) ? new BaseReelStopPhase(reel, speed) : new StopPhase(reel, speed),
+        );
+      })
       .symbols((r) => {
         for (const id of this.ids) {
           const s = symbolOf(this.slot, id);
           const color = hex(s.color ?? KIND_COLORS[s.kind ?? 'low']);
           const texture = art.get(id);
+          const createInner = () => {
+            const glyph = Assets.cache.has(`glyph-${id}`) ? Texture.from(`glyph-${id}`) : null;
+            if (glyph) return new ArtSymbol({ tile: Assets.cache.has(`tile-${id}`) ? Texture.from(`tile-${id}`) : null, glyph });
+            if (texture) return new ArtSymbol({ glyph: texture });
+            if (id === HOLD_AND_WIN_COIN) return new HoldAndWinCoinSymbol();
+            return new TileSymbol({ color, label: s.label ?? s.id });
+          };
+          if (this.hasHoldAndWin) {
+            prewarmSpinTextures({
+              cache, ids: [id], createSymbol: createInner,
+              width: this.cellWidth, height: this.cellHeight, blurred: false,
+            });
+          }
           r.register(id, StaticSpinSymbol, {
-            // The art's tile stays still and its glyph does the win (raw-assets `tile-<id>` +
-            // `glyph-<id>`); a single image animates whole, from its centre; no art at all gets
-            // the code-drawn tile.
-            createInner: () => {
-              const glyph = Assets.cache.has(`glyph-${id}`) ? Texture.from(`glyph-${id}`) : null;
-              if (glyph) return new ArtSymbol({ tile: Assets.cache.has(`tile-${id}`) ? Texture.from(`tile-${id}`) : null, glyph });
-              if (texture) return new ArtSymbol({ glyph: texture });
-              if (id === HOLD_AND_WIN_COIN) return new HoldAndWinCoinSymbol();
-              return new TileSymbol({ color, label: s.label ?? s.id });
-            },
+            createInner,
             cache,
-            spinTexture: 'blurred',
-            blurRampMs: 120,
+            spinTexture: this.hasHoldAndWin ? 'static' : 'blurred',
           });
         }
       })
@@ -380,7 +395,7 @@ export class Scene implements ViewHooks {
       .build();
     // The win lines draw under the reels, and an inverse mask over them hides a line under each
     // winning symbol's hole-filled silhouette: it passes behind the symbol and never shows
-    // through a gap in its art. The mask covers the grid plus room for a wowing symbol's overshoot.
+    // through a gap in its art.
     this.baseBoard.addChild(this.lineLayer, this.reels as unknown as Container, this.featurePlaque, this.addedCoins);
     const pad = CELL_HEIGHT * 0.4;
     this.lineMask = new SilhouetteMask({
@@ -415,8 +430,8 @@ export class Scene implements ViewHooks {
       lastStop = now;
       if (scatterId && symbols.includes(scatterId)) this.audio?.play('scatter', { bus: 'symbols' });
     });
-    this.flasher = new WinPresenter(this.reels, { cycles: -1, cycleGap: 0, dimLosers: { alpha: 0.3 }, symbolAnim: 'win' });
-    this.cycler = new WinPresenter(this.reels, { cycles: -1, stagger: 60, cycleGap: 450, dimLosers: { alpha: 0.3 }, symbolAnim: 'win' });
+    this.flasher = new WinPresenter(this.reels, { cycles: -1, dimLosers: { alpha: 0.3 } });
+    this.cycler = new WinPresenter(this.reels, { cycles: -1, cycleGap: 1000, dimLosers: { alpha: 0.3 } });
 
     const resize = (): void => this.layout();
     new ResizeObserver(resize).observe(host);
@@ -562,13 +577,11 @@ export class Scene implements ViewHooks {
     return Array.from({ length: this.reelsN }, () => Array.from({ length: this.rowsN }, () => from[Math.floor(Math.random() * from.length)]!));
   }
 
-  /** The reel tempo for the next spin: the player's speed level, `boost` levels faster. */
-  private applySpeed(boost = 0): void {
-    try {
-      this.reels.setSpeed(SPEED_BY_LEVEL[Math.min(2, this.turbo.level + boost)] ?? 'normal');
-    } catch {
-      /* speed not registered */
-    }
+  /** Template free spins run one level faster on the built-in profiles. */
+  private applySpeed(feature = false): void {
+    const level = Math.min(2, this.turbo.level);
+    const speed = feature ? (level === 0 ? 'turbo' : 'superTurbo') : BASE_SPEED_BY_LEVEL[level] ?? BASE_REEL_SPEED;
+    this.reels.setSpeed(speed);
   }
 
   private readonly spinListeners: Array<() => void> = [];
@@ -593,14 +606,15 @@ export class Scene implements ViewHooks {
     void this.ready.then(async () => {
       if (!this.pending) return;
       this.reels.setResult(this.toFrame(this.randomBoard()));
+      this.reels.slamStop();
       await this.pending.catch(() => {});
       this.pending = null;
     });
   }
 
   slamStop(): void {
-    // Every reel lands at once; one that has not pushed off yet is waited for (slamReels).
-    slamReels(this.reels, this.app.ticker, { spinning: !!this.pending });
+    // Queue an early stop until the result is available, even if some reels are still launching.
+    if (this.pending) this.reels.requestSkip();
     for (const l of this.slamListeners) l();
   }
 
@@ -611,7 +625,7 @@ export class Scene implements ViewHooks {
   }
 
   // ── verbs for the Present phases ─────────────────────────────────────────────
-  /** Land the base board (starting a spin first if the round began without one — a replay). */
+  /** Land the base board, starting a spin here when replaying a round. */
   async land(board: Board): Promise<void> {
     await this.ready;
     if (!this.pending) {
@@ -630,7 +644,7 @@ export class Scene implements ViewHooks {
   private anticipate(frame: { visible: string[] }[]): void {
     this.reels.setResult(frame);
     const scatter = this.slot.symbols.find((s) => s.kind === 'scatter')?.id;
-    if (!scatter || this.turbo.skipped) return;
+    if (!scatter || this.turbo.skipped || this.reels.speed.active.anticipationDelay <= 0) return;
     const reels = anticipationForScatters(frame, { symbol: scatter, trigger: 2 });
     if (reels.length) this.reels.setAnticipation(reels, { stagger: 'sequential', slowdown: { from: 0.4, to: 0.1 } });
   }
@@ -640,7 +654,7 @@ export class Scene implements ViewHooks {
   async spinTo(board: Board, holdReels: number[] = [], feature = false): Promise<void> {
     await this.ready;
     this.stopWins();
-    this.applySpeed(feature ? 1 : 0);
+    this.applySpeed(feature);
     this.pending = this.reels.spin(holdReels.length ? { holdReels } : undefined);
     this.anticipate(this.toFrame(board));
     await this.pending;
@@ -712,7 +726,7 @@ export class Scene implements ViewHooks {
   }
 
   /**
-   * The blocking win beat: every winning cell pulses at once for `holdMs`. `wait` is the core's
+   * Highlight all winning cells for `holdMs`. `wait` is the core's
    * turbo- and slam-stop-aware delay, so turbo shortens the beat and a slam-stop ends it.
    */
   async flashWins(cells: Cell[], holdMs: number, wait: (ms: number) => Promise<void>): Promise<void> {
@@ -729,7 +743,7 @@ export class Scene implements ViewHooks {
   /**
    * The idle attract: cycle the wins line by line until the next spin. Each line in its turn:
    * the one before fades, the white snake races this one from its first cell into its last and
-   * its trail stays set while the symbols wow, and `onGroup` gets the line (its cells, its value
+   * its trail stays visible for the rest of the beat. `onGroup` gets the line (its cells, its value
    * and its index in `groups`) to float its amount. Does not block.
    */
   cycleWins(groups: Array<{ cells: Cell[]; value: number }>, onGroup?: (cells: Cell[], value: number, index: number) => void): void {
@@ -742,7 +756,7 @@ export class Scene implements ViewHooks {
         const g = groups[i];
         if (!g) return;
         this.clearLines();
-        void this.runLine(g.cells, () => undefined, this.turbo.speed, { trail: true });
+        void this.lines?.run(g.cells, { speed: this.turbo.speed, trail: true });
         onGroup?.(g.cells, g.value, i);
       };
       this.attractOff?.();
@@ -763,47 +777,24 @@ export class Scene implements ViewHooks {
   /** Takes the idle cycle's win:group listener off (see cycleWins / stopWins). */
   private attractOff: (() => void) | null = null;
 
-  /** Stop any win presentation (a new spin is starting): the pulses, the cycle and the lines. */
+  /** Clear the win highlights and lines when a new spin starts. */
   stopWins(): void {
     this.flasher.abort();
     this.cycler.abort();
-    // The cycle's show() may still be waiting on a wow the abort cut short; its listener goes now.
     this.attractOff?.();
     this.clearLines();
   }
 
   // ── win lines ────────────────────────────────────────────────────────────────
-  /**
-   * The round's overview: every win line at once as a bold white line under the symbols, and
-   * every winning symbol waking (left to right, once however many lines it is on). The lines
-   * stay until `clearLines`. `speed` < 1 is faster (turbo).
-   */
+  /** Show every win line under the symbols until `clearLines`. `speed` < 1 is faster (turbo). */
   showLines(lines: Cell[][], speed = 1): void {
-    this.lines?.overview(lines, { speed, onCell: (c) => this.wowCell(c) });
-  }
-
-  /**
-   * A win line lights up: the white snake races the line from the first cell into the last,
-   * calling `onCell` as its head reaches each cell; resolves at the last cell. With `trail` a
-   * thin line stays set along the path until `clearLines` (the idle cycle).
-   */
-  runLine(cells: Cell[], onCell: (c: Cell, i: number) => void, speed = 1, opts: { trail?: boolean } = {}): Promise<void> {
-    return this.lines?.run(cells, { speed, onCell, ...(opts.trail ? { trail: true } : {}) }) ?? Promise.resolve();
+    this.lines?.overview(lines, { speed });
   }
 
   /** Every line and snake fades out (the next spin, the settle, the next attract group); the mask follows once they are gone. */
   clearLines(): void {
     this.lines?.clear(200);
     this.lineMask?.clear(240);
-  }
-
-  /** A winning symbol wakes: its wow (the L one: a tilt, a held beat), joined if it is already playing. */
-  private wowCell(c: Cell): void {
-    try {
-      void this.reels.getReel(c.reel).getSymbolAt(c.row).playWin();
-    } catch {
-      /* not on the board */
-    }
   }
 
   /**

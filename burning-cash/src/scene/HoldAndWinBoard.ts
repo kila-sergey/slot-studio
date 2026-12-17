@@ -120,13 +120,8 @@ export class HoldAndWinBoard extends Container {
     this.place(cell);
     const symbol = this.occupied.get(`${cell.reel}:${cell.row}`)!.symbol;
     if (cell.kind === 'collect') this.showAmount(symbol, 0);
-    symbol.scale.set(0.65);
-    const pop = this.animate(symbol.scale, { x: 1, y: 1, duration: 0.22 * speed, ease: 'back.out(1.6)' });
     await wait(240);
-    pop.kill();
-    this.tweens.delete(pop);
     if (this.destroyed) return;
-    symbol.scale.set(1);
     if (cell.kind !== 'collect') return;
 
     let running = 0;

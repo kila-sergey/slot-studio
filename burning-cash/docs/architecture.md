@@ -11,7 +11,7 @@
 | [`src/config.ts`](../src/config.ts), [`src/game/slot.ts`](../src/game/slot.ts) | Статические параметры клиента, разбор `settings.config`, оформление карточек режимов, `buildSlotRules`, звук. |
 | [`src/game/model.ts`](../src/game/model.ts) | Чистый `interpretBook` преобразует события в `SpinModel`. |
 | [`src/phases/present.ts`](../src/phases/present.ts) | Порядок показа базового раунда, респинов, Scatter и фриспинов. |
-| [`src/scene/`](../src/scene/) | PixiJS и `pixi-reels`. `Scene.ts` управляет полем и переходами. `ArtSymbol.ts` и `TileSymbol.ts` рисуют символы, `win-rig.ts` анимирует выигравшие символы, `logo.ts` и `plaque.ts` строят логотип и плашку бонуса. |
+| [`src/scene/`](../src/scene/) | PixiJS и `pixi-reels`. `Scene.ts` управляет полем и переходами. `ArtSymbol.ts` и `TileSymbol.ts` рисуют статичные символы, `logo.ts` и `plaque.ts` строят логотип и плашку бонуса. |
 | [`src/layout.ts`](../src/layout.ts), [`src/ui/overlay.ts`](../src/ui/overlay.ts), [`src/game/intro.ts`](../src/game/intro.ts) | Адаптивная раскладка, подписи выигрышей и анонсы, вступительный экран из данных сессии. `Scene.pins()` учитывает элементы HUD поверх поля в мобильном landscape. |
 | [`math/`](../math/) | Экспорт математики для Hub, который также используется mock RGS. Исходного генератора математики в шаблоне нет. |
 | [`raw-assets/`](../raw-assets/), [`thumbnails/`](../thumbnails/), [`public/`](../public/) | Редактируемые исходники, обложки Hub и статические файлы. AssetPack генерирует `public/assets/` и виртуальный manifest `artubeplate:assets`. |

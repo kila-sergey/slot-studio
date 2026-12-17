@@ -38,11 +38,11 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
 
   /**
    * The lines pay in two parts. First the overview: the losers dim, every line shows at once as
-   * a bold white line under the symbols and every winning symbol wows; each line's amount pops
+   * a bold white line under the symbols, and each line's amount pops
    * over its line (120 ms apart) and flies into the win box, which appears on the first hit,
    * counts the lines up and grows with every hit, then holds the round's total so far (where
    * the box sits is `PINS.winBox` in ../layout). Then, once the round is settled, the attract
-   * cycle runs the lines one by one (the snake, the wows, the line's amount floating over it)
+   * cycle runs the lines one by one with the line's amount floating over it
    * until the next spin.
    *
    * Whatever the pace, a paying spin is readable: the summed overview stays up until the amounts
@@ -152,7 +152,6 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
         return;
       }
       deps.overlay?.clear();
-      // The core already STARTED the reels (onSpinStart); this lands them on the book's board.
       await scene.land(model.base.board);
       const stageWin = (wins: WinLine[]): number => wins.reduce((s, w) => s + w.win, 0);
       let soFar = 0;
