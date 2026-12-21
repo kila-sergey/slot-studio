@@ -1,10 +1,8 @@
-import { SpeedPresets, StandardMode, StartPhase, StopPhase, type SpeedProfile, type StartPhaseConfig } from 'pixi-reels';
+import { SpeedPresets, StopPhase, type SpeedProfile } from 'pixi-reels';
 
 export const BASE_REEL_SPEED = 'baseNormal';
 export const BASE_TURBO_REEL_SPEED = 'baseTurbo';
 export const BASE_SUPER_TURBO_REEL_SPEED = 'baseSuperTurbo';
-
-const SUPER_TURBO_TRAVEL_MULTIPLIER = 1.6;
 
 export function baseReelSpeed(cellPitch: number): SpeedProfile {
   return {
@@ -28,7 +26,7 @@ export function baseTurboReelSpeed(cellPitch: number): SpeedProfile {
     name: BASE_TURBO_REEL_SPEED,
     stopDelay: 0,
     anticipationDelay: 0,
-    bounceDistance: cellPitch * 0.24,
+    minimumSpinTime: 620,
   };
 }
 
@@ -42,25 +40,10 @@ export function baseSuperTurboReelSpeed(cellPitch: number): SpeedProfile {
     minimumSpinTime: 365,
     stopDelay: 0,
     anticipationDelay: 0,
-    bounceDistance: cellPitch * 0.24,
-    bounceDuration: 50,
+    bounceDistance: 0,
+    bounceDuration: 0,
     start: { bounceDistance: 0 },
   };
-}
-
-class SuperTurboMode extends StandardMode {
-  override computeDelta(cellPitch: number, speed: number, deltaMs: number): number {
-    // Raise the standard half-cell-per-tick travel cap while keeping each tick below one cell.
-    return SUPER_TURBO_TRAVEL_MULTIPLIER * super.computeDelta(cellPitch, speed / SUPER_TURBO_TRAVEL_MULTIPLIER, deltaMs);
-  }
-}
-
-const superTurboMode = new SuperTurboMode();
-
-export class BaseSuperTurboStartPhase extends StartPhase {
-  protected override onEnter(config: StartPhaseConfig): void {
-    super.onEnter({ ...config, spinningMode: superTurboMode });
-  }
 }
 
 /** Brake while the result strip rolls into view, then let pixi-reels land and bounce it. */

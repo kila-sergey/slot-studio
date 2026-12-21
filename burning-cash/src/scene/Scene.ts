@@ -21,7 +21,7 @@
 
 import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { gsap } from 'gsap';
-import { ReelSetBuilder, SpeedPresets, SpinTextureCache, StaticSpinSymbol, StartPhase, StopPhase, WinPresenter, anticipationForScatters, prewarmSpinTextures, type ReelSet, type Win } from 'pixi-reels';
+import { ReelSetBuilder, SpeedPresets, SpinTextureCache, StaticSpinSymbol, StopPhase, WinPresenter, anticipationForScatters, prewarmSpinTextures, type ReelSet, type Win } from 'pixi-reels';
 import type { AudioLoop, AudioPort, TurboState, ViewHooks } from '@artubeplate/core';
 import { Blitter, LineShow, SilhouetteMask } from '@artubeplate/core/fx';
 import type { SlotConfig } from '@artubeplate/core/rules';
@@ -62,7 +62,7 @@ import { HoldAndWinBoard, HoldAndWinCoinSymbol, makeHoldAndWinCoin } from './Hol
 import { ArtSymbol } from './ArtSymbol';
 import {
   BASE_REEL_SPEED, BASE_SUPER_TURBO_REEL_SPEED, BASE_TURBO_REEL_SPEED,
-  BaseReelStopPhase, BaseSuperTurboStartPhase,
+  BaseReelStopPhase,
   baseReelSpeed, baseSuperTurboReelSpeed, baseTurboReelSpeed,
 } from './base-reel-speed';
 import { symbolOf } from '../game/slot';
@@ -355,14 +355,9 @@ export class Scene implements ViewHooks {
       .speed(BASE_REEL_SPEED, baseReelSpeed(this.cellHeight + GAP))
       .speed(BASE_TURBO_REEL_SPEED, baseTurboReelSpeed(this.cellHeight + GAP))
       .speed(BASE_SUPER_TURBO_REEL_SPEED, baseSuperTurboReelSpeed(this.cellHeight + GAP))
-      .phases((factory) => {
-        factory.registerFactory('start', (reel, speed) =>
-          speed.name === BASE_SUPER_TURBO_REEL_SPEED ? new BaseSuperTurboStartPhase(reel, speed) : new StartPhase(reel, speed),
-        );
-        factory.registerFactory('stop', (reel, speed) =>
-          BASE_SPEED_BY_LEVEL.includes(speed.name) ? new BaseReelStopPhase(reel, speed) : new StopPhase(reel, speed),
-        );
-      })
+      .phases((factory) => factory.registerFactory('stop', (reel, speed) =>
+        BASE_SPEED_BY_LEVEL.includes(speed.name) ? new BaseReelStopPhase(reel, speed) : new StopPhase(reel, speed),
+      ))
       .symbols((r) => {
         for (const id of this.ids) {
           const s = symbolOf(this.slot, id);
