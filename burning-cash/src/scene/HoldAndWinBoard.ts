@@ -2,7 +2,7 @@ import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { gsap } from 'gsap';
 import { EmptySymbol, ReelSetBuilder, ReelSymbol, StopPhase, type ReelSet, type SkipContext, type SpinningMode } from 'pixi-reels';
 import type { HoldAndWinCell, HoldAndWinColumnWin } from '../game/model';
-import { BaseReelStopPhase, baseReelSpeed, baseTurboReelSpeed, baseSuperTurboReelSpeed } from './base-reel-speed';
+import { baseReelSpeed, baseTurboReelSpeed, baseSuperTurboReelSpeed } from './base-reel-speed';
 import {
   BURNING_CASH_CELL_HEIGHT as BASE_HEIGHT, BURNING_CASH_CELL_WIDTH as BASE_WIDTH, GAP, HOLD_AND_WIN_BOTTOM,
   HOLD_AND_WIN_CELL_HEIGHT as CELL_HEIGHT, HOLD_AND_WIN_CELL_WIDTH as CELL_WIDTH, HOLD_AND_WIN_ENTRY_UPPER_HEIGHT,
@@ -12,17 +12,17 @@ const COLUMN_PITCH = CELL_WIDTH + GAP;
 const ROW_PITCH = CELL_HEIGHT + GAP;
 const COIN_INSET = 4;
 const AMOUNT_MAX_WIDTH = CELL_WIDTH - 24;
-const NORMAL_SPIN_OUT_MS = 200;
+const SPIN_OUT_MS = 200;
 const BONUS_SPEEDS = [
   // 100 ms acceleration, 600 ms at full speed, 200 ms braking and 100 ms bounce.
-  { ...baseReelSpeed(CELL_HEIGHT), name: 'holdNormal', minimumSpinTime: 600, stopDelay: 500, anticipationDelay: 0 },
-  { ...baseTurboReelSpeed(CELL_HEIGHT), name: 'holdTurbo', minimumSpinTime: 350 },
-  { ...baseSuperTurboReelSpeed(CELL_HEIGHT), name: 'holdSuperTurbo', minimumSpinTime: 180 },
+  { ...baseReelSpeed(CELL_HEIGHT), name: 'holdNormal', minimumSpinTime: 600, stopDelay: 500, anticipationDelay: 0, bounceDistance: CELL_HEIGHT * 0.1035 },
+  { ...baseTurboReelSpeed(CELL_HEIGHT), name: 'holdTurbo', minimumSpinTime: 600, stopDelay: 200 },
+  { ...baseSuperTurboReelSpeed(CELL_HEIGHT), name: 'holdSuperTurbo', minimumSpinTime: 780 },
 ] as const;
 const EMPTY_FRAME = { visible: ['empty'], bufferStart: ['empty'], bufferEnd: ['empty'] };
 
 /** Land a one-cell reel with a timed braking curve, regardless of its strip offset. */
-class HoldNormalStopPhase extends StopPhase {
+class HoldAndWinStopPhase extends StopPhase {
   private previousMode?: SpinningMode;
 
   protected override _beginSpinOut(): void {
@@ -37,10 +37,10 @@ class HoldNormalStopPhase extends StopPhase {
     let elapsed = 0;
     let travelled = 0;
     reel.spinningMode = {
-      name: 'holdNormalStop',
+      name: 'holdAndWinStop',
       computeDelta: (_pitch, _speed, deltaMs) => {
-        elapsed = Math.min(NORMAL_SPIN_OUT_MS, elapsed + deltaMs);
-        const progress = elapsed / NORMAL_SPIN_OUT_MS;
+        elapsed = Math.min(SPIN_OUT_MS, elapsed + deltaMs);
+        const progress = elapsed / SPIN_OUT_MS;
         const next = distance * (1 - (1 - progress) ** 2);
         const delta = next - travelled;
         travelled = next;
@@ -140,10 +140,7 @@ class BonusCell extends Container {
         })
         .weights({ empty: 4, coin: 3, collect: 1 })
         .initialFrame([EMPTY_FRAME])
-        .phases(factory => factory.registerFactory('stop', (reel, speed) => {
-          if (speed.name === BONUS_SPEEDS[0].name) return new HoldNormalStopPhase(reel, speed);
-          return speed.name === BONUS_SPEEDS[2].name ? new StopPhase(reel, speed) : new BaseReelStopPhase(reel, speed);
-        }))
+        .phases(factory => factory.registerFactory('stop', (reel, speed) => new HoldAndWinStopPhase(reel, speed)))
         .ticker(ticker)
         .gsap(gsap);
       for (const profile of BONUS_SPEEDS) builder.speed(profile.name, profile);
@@ -199,7 +196,7 @@ export class HoldAndWinBoard extends Container {
 
   /** One independent reel per free cell; the book supplies every landing target. */
   async spin(newCells: HoldAndWinCell[], level: number, instant: boolean): Promise<void> {
-    if (level === 0 && !instant) {
+    if (!instant) {
       // Build every free reel before starting the wave, so construction cannot stagger their launches.
       for (const [reel, column] of this.cells.entries()) {
         for (const [row, target] of column.entries()) {
