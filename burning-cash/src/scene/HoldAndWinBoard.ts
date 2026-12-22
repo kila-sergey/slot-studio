@@ -2,7 +2,7 @@ import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { gsap } from 'gsap';
 import { EmptySymbol, ReelSetBuilder, ReelSymbol, StopPhase, type ReelSet, type SkipContext, type SpinningMode } from 'pixi-reels';
 import type { HoldAndWinCell, HoldAndWinColumnWin } from '../game/model';
-import { baseReelSpeed, baseTurboReelSpeed, baseSuperTurboReelSpeed } from './base-reel-speed';
+import { baseReelSpeed } from './base-reel-speed';
 import {
   BURNING_CASH_CELL_HEIGHT as BASE_HEIGHT, BURNING_CASH_CELL_WIDTH as BASE_WIDTH, GAP, HOLD_AND_WIN_BOTTOM,
   HOLD_AND_WIN_CELL_HEIGHT as CELL_HEIGHT, HOLD_AND_WIN_CELL_WIDTH as CELL_WIDTH, HOLD_AND_WIN_ENTRY_UPPER_HEIGHT,
@@ -13,11 +13,18 @@ const ROW_PITCH = CELL_HEIGHT + GAP;
 const COIN_INSET = 4;
 const AMOUNT_MAX_WIDTH = CELL_WIDTH - 24;
 const SPIN_OUT_MS = 200;
+const HOLD_REEL_SPEED = {
+  ...baseReelSpeed(CELL_HEIGHT),
+  minimumSpinTime: 600,
+  anticipationDelay: 0,
+  bounceDistance: CELL_HEIGHT * 0.1035,
+};
 const BONUS_SPEEDS = [
   // 100 ms acceleration, 600 ms at full speed, 200 ms braking and 100 ms bounce.
-  { ...baseReelSpeed(CELL_HEIGHT), name: 'holdNormal', minimumSpinTime: 600, stopDelay: 500, anticipationDelay: 0, bounceDistance: CELL_HEIGHT * 0.1035 },
-  { ...baseTurboReelSpeed(CELL_HEIGHT), name: 'holdTurbo', minimumSpinTime: 600, stopDelay: 200 },
-  { ...baseSuperTurboReelSpeed(CELL_HEIGHT), name: 'holdSuperTurbo', minimumSpinTime: 780 },
+  { ...HOLD_REEL_SPEED, name: 'holdNormal', stopDelay: 500 },
+  { ...HOLD_REEL_SPEED, name: 'holdTurbo', stopDelay: 200 },
+  // Keep the one-second spin by adding the omitted bounce time to the spin floor.
+  { ...HOLD_REEL_SPEED, name: 'holdSuperTurbo', minimumSpinTime: 700, stopDelay: 0, bounceDistance: 0, bounceDuration: 0 },
 ] as const;
 const EMPTY_FRAME = { visible: ['empty'], bufferStart: ['empty'], bufferEnd: ['empty'] };
 

@@ -118,14 +118,14 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
 
   /** A big-win beat sized off the round multiplier (the platform's), then settle. After a bonus
    *  the TOTAL WIN screen has had its moment: `beats: false`. */
-  const finishAndSettle = async (ctx: Ctx, idleWins: WinLine[] = [], opts: { beats?: boolean } = {}): Promise<void> => {
+  const finishAndSettle = async (ctx: Ctx, idleWins: WinLine[] = [], opts: { beats?: boolean; speed?: number } = {}): Promise<void> => {
     const r = ctx.round;
     const mult = r?.data?.multiplier ?? 0;
     // The amount fades before anything else takes the board (the line cycle floats labels there).
-    await deps.overlay?.hideWin(speedOf(ctx));
+    await deps.overlay?.hideWin(opts.speed ?? speedOf(ctx));
     // A big win counts up through BIG → MEGA → EPIC (the overlay's WinAnnouncer; its `onTier`
     // plays the stinger). A slam-stop skips it to the final amount.
-    if (r && r.totalWin > 0 && opts.beats !== false) await deps.overlay?.announce(r.totalWin, mult, speedOf(ctx));
+    if (r && r.totalWin > 0 && opts.beats !== false) await deps.overlay?.announce(r.totalWin, mult, opts.speed ?? speedOf(ctx));
     deps.overlay?.clear();
     if (idleWins.length && !ctx.round?.replay) attract(ctx, idleWins);
     await ctx.fsm.transition('settle');
@@ -272,17 +272,21 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
     async enter(ctx) {
       const round = ctx.round!;
       const bonus = round.data.holdAndWin!;
-      const wait = (ms: number) => ctx.turbo.delay(round.replay ? Math.min(ms, 160) : ms);
+      // Keep feature presentation at normal speed while retaining the clock's slam-stop
+      // cancellation and the accelerated playback of an already settled round.
+      const presentationDelay = (ms: number) => round.replay ? Math.min(ms, 160) : ms / ctx.turbo.speed;
+      const presentationSpeed = () => round.replay ? 0.08 : ctx.turbo.skipped ? 0.05 : 1;
+      const wait = (ms: number) => ctx.turbo.delay(presentationDelay(ms));
       ctx.turbo.feature(true);
       ctx.hud.setHudState('featurePlay');
       ctx.audio?.music('bonus');
       try {
-        await deps.overlay?.hideWin(speedOf(ctx));
+        await deps.overlay?.hideWin(presentationSpeed());
         if (ctx.fsm.current !== 'present-hold-and-win') return;
         deps.overlay?.clear();
         const added = bonus.coins.filter(coin => coin.added);
         if (added.length) {
-          await beat(ctx, 'LUCKY TIME', '', round.replay ? 160 : 1000);
+          await beat(ctx, 'LUCKY TIME', '', presentationDelay(1000));
           for (const coin of added) {
             if (ctx.fsm.current !== 'present-hold-and-win') return;
             ctx.view.showAddedHoldAndWinCoin(coin, x => money(ctx, x));
@@ -292,20 +296,20 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
           await wait(600);
           if (ctx.fsm.current !== 'present-hold-and-win') return;
         }
-        const board = ctx.view.openHoldAndWin(bonus.columnHeights, bonus.coins, x => money(ctx, x), round.replay ? 0 : 0.45 * speedOf(ctx));
+        const board = ctx.view.openHoldAndWin(bonus.columnHeights, bonus.coins, x => money(ctx, x), round.replay ? 0 : 0.45 * presentationSpeed());
         board.setAttempts(bonus.initialAttempts);
         await wait(1400);
         if (board.destroyed) return;
         board.finishEntry();
         for (const prize of bonus.initialColumnWins) {
-          await board.awardPrize(prize, wait, speedOf(ctx));
+          await board.awardPrize(prize, wait, presentationSpeed());
           if (board.destroyed) return;
         }
         for (const step of bonus.steps) {
           if (board.destroyed) return;
           ctx.turbo.spin();
           board.setAttempts(Math.max(0, board.attemptsLeft - 1));
-          const speed = round.replay ? 0.08 : speedOf(ctx);
+          const speed = presentationSpeed();
           await board.spin(step.newCells, ctx.turbo.level, !!round.replay || ctx.turbo.skipped);
           if (board.destroyed) return;
           for (const cell of step.newCells) {
@@ -322,9 +326,9 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
         }
         if (board.destroyed) return;
         ctx.hud.setTotalWin(round.totalWin);
-        await beat(ctx, bonus.endReason === 'boardFull' ? 'BOARD FULL' : 'TOTAL WIN', ctx.hud.format(round.totalWin), round.replay ? 160 : 1400);
+        await beat(ctx, bonus.endReason === 'boardFull' ? 'BOARD FULL' : 'TOTAL WIN', ctx.hud.format(round.totalWin), presentationDelay(1400));
         if (board.destroyed) return;
-        await finishAndSettle(ctx, [], { beats: false });
+        await finishAndSettle(ctx, [], { beats: false, speed: presentationSpeed() });
       } catch (error) {
         if (ctx.fsm.current === 'present-hold-and-win') cleanHoldAndWin(ctx);
         throw error;
