@@ -1,6 +1,6 @@
 import { Container, Graphics, Text, type Ticker } from 'pixi.js';
 import { gsap } from 'gsap';
-import { EmptySymbol, ReelSetBuilder, ReelSymbol, StopPhase, type ReelSet } from 'pixi-reels';
+import { EmptySymbol, ReelSetBuilder, ReelSymbol, StopPhase, type ReelSet, type SkipContext, type SpinningMode } from 'pixi-reels';
 import type { HoldAndWinCell, HoldAndWinColumnWin } from '../game/model';
 import { BaseReelStopPhase, baseReelSpeed, baseTurboReelSpeed, baseSuperTurboReelSpeed } from './base-reel-speed';
 import {
@@ -12,12 +12,59 @@ const COLUMN_PITCH = CELL_WIDTH + GAP;
 const ROW_PITCH = CELL_HEIGHT + GAP;
 const COIN_INSET = 4;
 const AMOUNT_MAX_WIDTH = CELL_WIDTH - 24;
+const NORMAL_SPIN_OUT_MS = 200;
 const BONUS_SPEEDS = [
-  { ...baseReelSpeed(CELL_HEIGHT), name: 'holdNormal', minimumSpinTime: 540, stopDelay: 80, anticipationDelay: 0 },
+  // 100 ms acceleration, 600 ms at full speed, 200 ms braking and 100 ms bounce.
+  { ...baseReelSpeed(CELL_HEIGHT), name: 'holdNormal', minimumSpinTime: 600, stopDelay: 500, anticipationDelay: 0 },
   { ...baseTurboReelSpeed(CELL_HEIGHT), name: 'holdTurbo', minimumSpinTime: 350 },
   { ...baseSuperTurboReelSpeed(CELL_HEIGHT), name: 'holdSuperTurbo', minimumSpinTime: 180 },
 ] as const;
 const EMPTY_FRAME = { visible: ['empty'], bufferStart: ['empty'], bufferEnd: ['empty'] };
+
+/** Land a one-cell reel with a timed braking curve, regardless of its strip offset. */
+class HoldNormalStopPhase extends StopPhase {
+  private previousMode?: SpinningMode;
+
+  protected override _beginSpinOut(): void {
+    super._beginSpinOut();
+    const cells = this._config?.targetFrame.length;
+    if (!cells) return;
+    const reel = this.reel;
+    this.previousMode = reel.spinningMode;
+    // The visible symbol's Y is the current offset from the grid. Consume exactly the
+    // remaining wraps in the target frame, including the fractional cell at this offset.
+    const distance = cells * CELL_HEIGHT - reel.getSymbolAt(0).view.y;
+    let elapsed = 0;
+    let travelled = 0;
+    reel.spinningMode = {
+      name: 'holdNormalStop',
+      computeDelta: (_pitch, _speed, deltaMs) => {
+        elapsed = Math.min(NORMAL_SPIN_OUT_MS, elapsed + deltaMs);
+        const progress = elapsed / NORMAL_SPIN_OUT_MS;
+        const next = distance * (1 - (1 - progress) ** 2);
+        const delta = next - travelled;
+        travelled = next;
+        return delta;
+      },
+    };
+  }
+
+  override land(cells?: readonly number[]): void {
+    this.restoreMode();
+    super.land(cells);
+  }
+
+  protected override onSkip(ctx?: SkipContext): void {
+    if (ctx?.mode !== 'quicken') this.restoreMode();
+    super.onSkip(ctx);
+  }
+
+  private restoreMode(): void {
+    if (!this.previousMode) return;
+    this.reel.spinningMode = this.previousMode;
+    this.previousMode = undefined;
+  }
+}
 
 function caption(value: string, size: number, color: number): Text {
   return new Text({ text: value, anchor: 0.5, style: { fontFamily: 'Montserrat', fontWeight: '800', fontSize: size, fill: color } });
@@ -80,7 +127,7 @@ class BonusCell extends Container {
     return this.addChild(makeCoinTile(cell.kind === 'collect', money(cell.kind === 'collect' ? 0 : cell.win), CELL_WIDTH, CELL_HEIGHT));
   }
 
-  async spin(ticker: Ticker, result: HoldAndWinCell | undefined, column: number, level: number, instant: boolean): Promise<void> {
+  prepareReel(ticker: Ticker): ReelSet {
     if (!this.reelSet) {
       const builder = new ReelSetBuilder()
         .reels(1)
@@ -93,9 +140,10 @@ class BonusCell extends Container {
         })
         .weights({ empty: 4, coin: 3, collect: 1 })
         .initialFrame([EMPTY_FRAME])
-        .phases(factory => factory.registerFactory('stop', (reel, speed) =>
-          speed.name === BONUS_SPEEDS[2].name ? new StopPhase(reel, speed) : new BaseReelStopPhase(reel, speed),
-        ))
+        .phases(factory => factory.registerFactory('stop', (reel, speed) => {
+          if (speed.name === BONUS_SPEEDS[0].name) return new HoldNormalStopPhase(reel, speed);
+          return speed.name === BONUS_SPEEDS[2].name ? new StopPhase(reel, speed) : new BaseReelStopPhase(reel, speed);
+        }))
         .ticker(ticker)
         .gsap(gsap);
       for (const profile of BONUS_SPEEDS) builder.speed(profile.name, profile);
@@ -104,7 +152,11 @@ class BonusCell extends Container {
       view.label = 'bonus-reel';
       view.position.set(-CELL_WIDTH / 2, -CELL_HEIGHT / 2);
     }
-    const reels = this.reelSet;
+    return this.reelSet;
+  }
+
+  async spin(ticker: Ticker, result: HoldAndWinCell | undefined, column: number, level: number, instant: boolean): Promise<void> {
+    const reels = this.prepareReel(ticker);
     const profile = BONUS_SPEEDS[instant ? 2 : level] ?? BONUS_SPEEDS[0];
     reels.setSpeed(profile.name);
     reels.setMinimumSpinTime(profile.minimumSpinTime + column * profile.stopDelay);
@@ -147,6 +199,14 @@ export class HoldAndWinBoard extends Container {
 
   /** One independent reel per free cell; the book supplies every landing target. */
   async spin(newCells: HoldAndWinCell[], level: number, instant: boolean): Promise<void> {
+    if (level === 0 && !instant) {
+      // Build every free reel before starting the wave, so construction cannot stagger their launches.
+      for (const [reel, column] of this.cells.entries()) {
+        for (const [row, target] of column.entries()) {
+          if (!this.occupied.has(`${reel}:${row}`)) target.prepareReel(this.ticker);
+        }
+      }
+    }
     const landings: Promise<void>[] = [];
     for (const [reel, column] of this.cells.entries()) {
       for (const [row, target] of column.entries()) {
