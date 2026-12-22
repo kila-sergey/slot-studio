@@ -306,7 +306,7 @@ export function makePresentPhases(deps: PresentDeps): Phase<SpinModel, Scene, un
           ctx.turbo.spin();
           board.setAttempts(Math.max(0, board.attemptsLeft - 1));
           const speed = round.replay ? 0.08 : speedOf(ctx);
-          await board.spin(wait, speed);
+          await board.spin(step.newCells, ctx.turbo.level, !!round.replay || ctx.turbo.skipped);
           if (board.destroyed) return;
           for (const cell of step.newCells) {
             cue(ctx);

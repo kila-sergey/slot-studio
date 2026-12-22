@@ -276,7 +276,7 @@ export class Scene implements ViewHooks {
   }
 
   openHoldAndWin(heights: number[], coins: HoldAndWinTransfer[], money: (win: number) => string, duration: number): HoldAndWinBoard {
-    const layer = this.board.addChild(new HoldAndWinBoard(heights, this.rowsN, money, duration));
+    const layer = this.board.addChild(new HoldAndWinBoard(heights, this.rowsN, money, duration, this.app.ticker));
     this.holdAndWinBoard = layer;
     for (const coin of coins) layer.place(coin, this.cellCenter(coin.source), duration);
     this.baseBoard.visible = false;
