@@ -1,0 +1,6443 @@
+{
+  "skeleton": {
+    "spine": "4.2.43",
+    "x": -627,
+    "y": -627,
+    "width": 1254,
+    "height": 1254
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "cavern",
+      "parent": "root",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "upper-left-smoke",
+      "parent": "root",
+      "x": -201,
+      "y": 411
+    },
+    {
+      "name": "upper-right-smoke",
+      "parent": "root",
+      "x": 201,
+      "y": 411
+    },
+    {
+      "name": "outer-left-smoke",
+      "parent": "root",
+      "x": -555,
+      "y": 159
+    },
+    {
+      "name": "outer-right-smoke",
+      "parent": "root",
+      "x": 555,
+      "y": 159
+    },
+    {
+      "name": "rear-left-smoke",
+      "parent": "root",
+      "x": -341,
+      "y": 53
+    },
+    {
+      "name": "rear-right-smoke",
+      "parent": "root",
+      "x": 337,
+      "y": 53
+    },
+    {
+      "name": "upper-left-glow",
+      "parent": "root",
+      "x": -201,
+      "y": 351
+    },
+    {
+      "name": "upper-right-glow",
+      "parent": "root",
+      "x": 201,
+      "y": 351
+    },
+    {
+      "name": "outer-left-glow",
+      "parent": "root",
+      "x": -555,
+      "y": 87
+    },
+    {
+      "name": "outer-right-glow",
+      "parent": "root",
+      "x": 555,
+      "y": 87
+    },
+    {
+      "name": "rear-left-glow",
+      "parent": "root",
+      "x": -341,
+      "y": 29
+    },
+    {
+      "name": "rear-right-glow",
+      "parent": "root",
+      "x": 337,
+      "y": 29
+    },
+    {
+      "name": "upper-left-spark-0",
+      "parent": "root",
+      "x": -219,
+      "y": 351,
+      "rotation": 123.8
+    },
+    {
+      "name": "upper-left-spark-1",
+      "parent": "root",
+      "x": -210,
+      "y": 351,
+      "rotation": 129.4
+    },
+    {
+      "name": "upper-left-spark-2",
+      "parent": "root",
+      "x": -201,
+      "y": 351,
+      "rotation": 135
+    },
+    {
+      "name": "upper-left-spark-3",
+      "parent": "root",
+      "x": -192,
+      "y": 351,
+      "rotation": 140.6
+    },
+    {
+      "name": "upper-left-spark-4",
+      "parent": "root",
+      "x": -183,
+      "y": 351,
+      "rotation": 146.2
+    },
+    {
+      "name": "upper-right-spark-0",
+      "parent": "root",
+      "x": 183,
+      "y": 351,
+      "rotation": 123.8
+    },
+    {
+      "name": "upper-right-spark-1",
+      "parent": "root",
+      "x": 192,
+      "y": 351,
+      "rotation": 129.4
+    },
+    {
+      "name": "upper-right-spark-2",
+      "parent": "root",
+      "x": 201,
+      "y": 351,
+      "rotation": 135
+    },
+    {
+      "name": "upper-right-spark-3",
+      "parent": "root",
+      "x": 210,
+      "y": 351,
+      "rotation": 140.6
+    },
+    {
+      "name": "upper-right-spark-4",
+      "parent": "root",
+      "x": 219,
+      "y": 351,
+      "rotation": 146.2
+    },
+    {
+      "name": "outer-left-spark-0",
+      "parent": "root",
+      "x": -576.6,
+      "y": 87,
+      "rotation": 121.56
+    },
+    {
+      "name": "outer-left-spark-1",
+      "parent": "root",
+      "x": -565.8,
+      "y": 87,
+      "rotation": 128.28
+    },
+    {
+      "name": "outer-left-spark-2",
+      "parent": "root",
+      "x": -555,
+      "y": 87,
+      "rotation": 135
+    },
+    {
+      "name": "outer-left-spark-3",
+      "parent": "root",
+      "x": -544.2,
+      "y": 87,
+      "rotation": 141.72
+    },
+    {
+      "name": "outer-left-spark-4",
+      "parent": "root",
+      "x": -533.4,
+      "y": 87,
+      "rotation": 148.44
+    },
+    {
+      "name": "outer-right-spark-0",
+      "parent": "root",
+      "x": 533.4000000000001,
+      "y": 87,
+      "rotation": 121.56
+    },
+    {
+      "name": "outer-right-spark-1",
+      "parent": "root",
+      "x": 544.2,
+      "y": 87,
+      "rotation": 128.28
+    },
+    {
+      "name": "outer-right-spark-2",
+      "parent": "root",
+      "x": 555,
+      "y": 87,
+      "rotation": 135
+    },
+    {
+      "name": "outer-right-spark-3",
+      "parent": "root",
+      "x": 565.8,
+      "y": 87,
+      "rotation": 141.72
+    },
+    {
+      "name": "outer-right-spark-4",
+      "parent": "root",
+      "x": 576.5999999999999,
+      "y": 87,
+      "rotation": 148.44
+    },
+    {
+      "name": "rear-left-spark-0",
+      "parent": "root",
+      "x": -348.2,
+      "y": 29,
+      "rotation": 130.52
+    },
+    {
+      "name": "rear-left-spark-1",
+      "parent": "root",
+      "x": -344.6,
+      "y": 29,
+      "rotation": 132.76
+    },
+    {
+      "name": "rear-left-spark-2",
+      "parent": "root",
+      "x": -341,
+      "y": 29,
+      "rotation": 135
+    },
+    {
+      "name": "rear-left-spark-3",
+      "parent": "root",
+      "x": -337.4,
+      "y": 29,
+      "rotation": 137.24
+    },
+    {
+      "name": "rear-left-spark-4",
+      "parent": "root",
+      "x": -333.8,
+      "y": 29,
+      "rotation": 139.48
+    },
+    {
+      "name": "rear-right-spark-0",
+      "parent": "root",
+      "x": 329.79999999999995,
+      "y": 29,
+      "rotation": 130.52
+    },
+    {
+      "name": "rear-right-spark-1",
+      "parent": "root",
+      "x": 333.4,
+      "y": 29,
+      "rotation": 132.76
+    },
+    {
+      "name": "rear-right-spark-2",
+      "parent": "root",
+      "x": 337,
+      "y": 29,
+      "rotation": 135
+    },
+    {
+      "name": "rear-right-spark-3",
+      "parent": "root",
+      "x": 340.6,
+      "y": 29,
+      "rotation": 137.24
+    },
+    {
+      "name": "rear-right-spark-4",
+      "parent": "root",
+      "x": 344.20000000000005,
+      "y": 29,
+      "rotation": 139.48
+    },
+    {
+      "name": "flight-left-0",
+      "parent": "root",
+      "x": -585,
+      "y": -243,
+      "rotation": -139.94759885898978
+    },
+    {
+      "name": "flight-left-1",
+      "parent": "root",
+      "x": -437,
+      "y": -273,
+      "rotation": -127.40535663140855
+    },
+    {
+      "name": "flight-left-2",
+      "parent": "root",
+      "x": -333,
+      "y": -158,
+      "rotation": -142.59464336859145
+    },
+    {
+      "name": "flight-left-3",
+      "parent": "root",
+      "x": -515,
+      "y": -103,
+      "rotation": -129.9575489308291
+    },
+    {
+      "name": "flight-left-4",
+      "parent": "root",
+      "x": -392,
+      "y": -213,
+      "rotation": -137.9545798240597
+    },
+    {
+      "name": "flight-left-5",
+      "parent": "root",
+      "x": -561,
+      "y": -183,
+      "rotation": -142.43656464288148
+    },
+    {
+      "name": "flight-left-6",
+      "parent": "root",
+      "x": -307,
+      "y": -293,
+      "rotation": -130.6902040076005
+    },
+    {
+      "name": "flight-left-7",
+      "parent": "root",
+      "x": -472,
+      "y": -163,
+      "rotation": -141.45881637871867
+    },
+    {
+      "name": "flight-left-8",
+      "parent": "root",
+      "x": -605,
+      "y": -228,
+      "rotation": -138.4437347252678
+    },
+    {
+      "name": "flight-left-9",
+      "parent": "root",
+      "x": -357,
+      "y": -133,
+      "rotation": -131.25149595364675
+    },
+    {
+      "name": "flight-left-10",
+      "parent": "root",
+      "x": -229,
+      "y": -333,
+      "rotation": -137.23479885873886
+    },
+    {
+      "name": "flight-left-11",
+      "parent": "root",
+      "x": -134,
+      "y": -263,
+      "rotation": -130.2363583092738
+    },
+    {
+      "name": "flight-left-12",
+      "parent": "root",
+      "x": -196,
+      "y": -393,
+      "rotation": -139.77564583459267
+    },
+    {
+      "name": "flight-left-13",
+      "parent": "root",
+      "x": -107,
+      "y": -338,
+      "rotation": -130.04217479204922
+    },
+    {
+      "name": "flight-left-14",
+      "parent": "root",
+      "x": -242,
+      "y": -273,
+      "rotation": -138.89857351383134
+    },
+    {
+      "name": "flight-left-15",
+      "parent": "root",
+      "x": -165,
+      "y": -303,
+      "rotation": -129.88715022011752
+    },
+    {
+      "name": "flight-left-16",
+      "parent": "root",
+      "x": -262,
+      "y": -333,
+      "rotation": -138.55893378954397
+    },
+    {
+      "name": "flight-left-17",
+      "parent": "root",
+      "x": -75,
+      "y": -248,
+      "rotation": -131.66152945623566
+    },
+    {
+      "name": "flight-right-0",
+      "parent": "root",
+      "x": 585,
+      "y": -243,
+      "rotation": -130.05240114101022
+    },
+    {
+      "name": "flight-right-1",
+      "parent": "root",
+      "x": 437,
+      "y": -273,
+      "rotation": -142.59464336859145
+    },
+    {
+      "name": "flight-right-2",
+      "parent": "root",
+      "x": 333,
+      "y": -158,
+      "rotation": -127.40535663140855
+    },
+    {
+      "name": "flight-right-3",
+      "parent": "root",
+      "x": 515,
+      "y": -103,
+      "rotation": -140.0424510691709
+    },
+    {
+      "name": "flight-right-4",
+      "parent": "root",
+      "x": 392,
+      "y": -213,
+      "rotation": -132.0454201759403
+    },
+    {
+      "name": "flight-right-5",
+      "parent": "root",
+      "x": 561,
+      "y": -183,
+      "rotation": -127.56343535711852
+    },
+    {
+      "name": "flight-right-6",
+      "parent": "root",
+      "x": 307,
+      "y": -293,
+      "rotation": -139.3097959923995
+    },
+    {
+      "name": "flight-right-7",
+      "parent": "root",
+      "x": 472,
+      "y": -163,
+      "rotation": -128.54118362128133
+    },
+    {
+      "name": "flight-right-8",
+      "parent": "root",
+      "x": 605,
+      "y": -228,
+      "rotation": -131.5562652747322
+    },
+    {
+      "name": "flight-right-9",
+      "parent": "root",
+      "x": 357,
+      "y": -133,
+      "rotation": -138.74850404635325
+    },
+    {
+      "name": "flight-right-10",
+      "parent": "root",
+      "x": 229,
+      "y": -333,
+      "rotation": -132.76520114126114
+    },
+    {
+      "name": "flight-right-11",
+      "parent": "root",
+      "x": 134,
+      "y": -263,
+      "rotation": -139.7636416907262
+    },
+    {
+      "name": "flight-right-12",
+      "parent": "root",
+      "x": 196,
+      "y": -393,
+      "rotation": -130.22435416540733
+    },
+    {
+      "name": "flight-right-13",
+      "parent": "root",
+      "x": 107,
+      "y": -338,
+      "rotation": -139.95782520795078
+    },
+    {
+      "name": "flight-right-14",
+      "parent": "root",
+      "x": 242,
+      "y": -273,
+      "rotation": -131.10142648616866
+    },
+    {
+      "name": "flight-right-15",
+      "parent": "root",
+      "x": 165,
+      "y": -303,
+      "rotation": -140.11284977988248
+    },
+    {
+      "name": "flight-right-16",
+      "parent": "root",
+      "x": 262,
+      "y": -333,
+      "rotation": -131.44106621045603
+    },
+    {
+      "name": "flight-right-17",
+      "parent": "root",
+      "x": 75,
+      "y": -248,
+      "rotation": -138.33847054376434
+    }
+  ],
+  "slots": [
+    {
+      "name": "cavern",
+      "bone": "cavern",
+      "attachment": "cavern",
+      "blend": "normal"
+    },
+    {
+      "name": "upper-left-smoke",
+      "bone": "upper-left-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "upper-right-smoke",
+      "bone": "upper-right-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "outer-left-smoke",
+      "bone": "outer-left-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "outer-right-smoke",
+      "bone": "outer-right-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "rear-left-smoke",
+      "bone": "rear-left-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "rear-right-smoke",
+      "bone": "rear-right-smoke",
+      "attachment": "smoke",
+      "blend": "normal"
+    },
+    {
+      "name": "upper-left-glow",
+      "bone": "upper-left-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-glow",
+      "bone": "upper-right-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-glow",
+      "bone": "outer-left-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-glow",
+      "bone": "outer-right-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-glow",
+      "bone": "rear-left-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-glow",
+      "bone": "rear-right-glow",
+      "attachment": "glow",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-left-spark-0",
+      "bone": "upper-left-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-left-spark-1",
+      "bone": "upper-left-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-left-spark-2",
+      "bone": "upper-left-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-left-spark-3",
+      "bone": "upper-left-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-left-spark-4",
+      "bone": "upper-left-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-spark-0",
+      "bone": "upper-right-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-spark-1",
+      "bone": "upper-right-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-spark-2",
+      "bone": "upper-right-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-spark-3",
+      "bone": "upper-right-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "upper-right-spark-4",
+      "bone": "upper-right-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-spark-0",
+      "bone": "outer-left-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-spark-1",
+      "bone": "outer-left-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-spark-2",
+      "bone": "outer-left-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-spark-3",
+      "bone": "outer-left-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-left-spark-4",
+      "bone": "outer-left-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-spark-0",
+      "bone": "outer-right-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-spark-1",
+      "bone": "outer-right-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-spark-2",
+      "bone": "outer-right-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-spark-3",
+      "bone": "outer-right-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "outer-right-spark-4",
+      "bone": "outer-right-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-spark-0",
+      "bone": "rear-left-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-spark-1",
+      "bone": "rear-left-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-spark-2",
+      "bone": "rear-left-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-spark-3",
+      "bone": "rear-left-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-left-spark-4",
+      "bone": "rear-left-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-spark-0",
+      "bone": "rear-right-spark-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-spark-1",
+      "bone": "rear-right-spark-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-spark-2",
+      "bone": "rear-right-spark-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-spark-3",
+      "bone": "rear-right-spark-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "rear-right-spark-4",
+      "bone": "rear-right-spark-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-0",
+      "bone": "flight-left-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-1",
+      "bone": "flight-left-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-2",
+      "bone": "flight-left-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-3",
+      "bone": "flight-left-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-4",
+      "bone": "flight-left-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-5",
+      "bone": "flight-left-5",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-6",
+      "bone": "flight-left-6",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-7",
+      "bone": "flight-left-7",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-8",
+      "bone": "flight-left-8",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-9",
+      "bone": "flight-left-9",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-10",
+      "bone": "flight-left-10",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-11",
+      "bone": "flight-left-11",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-12",
+      "bone": "flight-left-12",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-13",
+      "bone": "flight-left-13",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-14",
+      "bone": "flight-left-14",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-15",
+      "bone": "flight-left-15",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-16",
+      "bone": "flight-left-16",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-left-17",
+      "bone": "flight-left-17",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-0",
+      "bone": "flight-right-0",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-1",
+      "bone": "flight-right-1",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-2",
+      "bone": "flight-right-2",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-3",
+      "bone": "flight-right-3",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-4",
+      "bone": "flight-right-4",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-5",
+      "bone": "flight-right-5",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-6",
+      "bone": "flight-right-6",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-7",
+      "bone": "flight-right-7",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-8",
+      "bone": "flight-right-8",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-9",
+      "bone": "flight-right-9",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-10",
+      "bone": "flight-right-10",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-11",
+      "bone": "flight-right-11",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-12",
+      "bone": "flight-right-12",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-13",
+      "bone": "flight-right-13",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-14",
+      "bone": "flight-right-14",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-15",
+      "bone": "flight-right-15",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-16",
+      "bone": "flight-right-16",
+      "attachment": "spark",
+      "blend": "additive"
+    },
+    {
+      "name": "flight-right-17",
+      "bone": "flight-right-17",
+      "attachment": "spark",
+      "blend": "additive"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "cavern": {
+          "cavern": {
+            "width": 1254,
+            "height": 1254
+          }
+        },
+        "upper-left-smoke": {
+          "smoke": {
+            "width": 150,
+            "height": 206
+          }
+        },
+        "upper-right-smoke": {
+          "smoke": {
+            "width": 150,
+            "height": 206
+          }
+        },
+        "outer-left-smoke": {
+          "smoke": {
+            "width": 180,
+            "height": 247.2
+          }
+        },
+        "outer-right-smoke": {
+          "smoke": {
+            "width": 180,
+            "height": 247.2
+          }
+        },
+        "rear-left-smoke": {
+          "smoke": {
+            "width": 60,
+            "height": 82.4
+          }
+        },
+        "rear-right-smoke": {
+          "smoke": {
+            "width": 60,
+            "height": 82.4
+          }
+        },
+        "upper-left-glow": {
+          "glow": {
+            "width": 184,
+            "height": 160
+          }
+        },
+        "upper-right-glow": {
+          "glow": {
+            "width": 184,
+            "height": 160
+          }
+        },
+        "outer-left-glow": {
+          "glow": {
+            "width": 220.79999999999998,
+            "height": 192
+          }
+        },
+        "outer-right-glow": {
+          "glow": {
+            "width": 220.79999999999998,
+            "height": 192
+          }
+        },
+        "rear-left-glow": {
+          "glow": {
+            "width": 73.60000000000001,
+            "height": 64
+          }
+        },
+        "rear-right-glow": {
+          "glow": {
+            "width": 73.60000000000001,
+            "height": 64
+          }
+        },
+        "upper-left-spark-0": {
+          "spark": {
+            "width": 15,
+            "height": 15
+          }
+        },
+        "upper-left-spark-1": {
+          "spark": {
+            "width": 19,
+            "height": 19
+          }
+        },
+        "upper-left-spark-2": {
+          "spark": {
+            "width": 23,
+            "height": 23
+          }
+        },
+        "upper-left-spark-3": {
+          "spark": {
+            "width": 15,
+            "height": 15
+          }
+        },
+        "upper-left-spark-4": {
+          "spark": {
+            "width": 19,
+            "height": 19
+          }
+        },
+        "upper-right-spark-0": {
+          "spark": {
+            "width": 15,
+            "height": 15
+          }
+        },
+        "upper-right-spark-1": {
+          "spark": {
+            "width": 19,
+            "height": 19
+          }
+        },
+        "upper-right-spark-2": {
+          "spark": {
+            "width": 23,
+            "height": 23
+          }
+        },
+        "upper-right-spark-3": {
+          "spark": {
+            "width": 15,
+            "height": 15
+          }
+        },
+        "upper-right-spark-4": {
+          "spark": {
+            "width": 19,
+            "height": 19
+          }
+        },
+        "outer-left-spark-0": {
+          "spark": {
+            "width": 18,
+            "height": 18
+          }
+        },
+        "outer-left-spark-1": {
+          "spark": {
+            "width": 22.8,
+            "height": 22.8
+          }
+        },
+        "outer-left-spark-2": {
+          "spark": {
+            "width": 27.599999999999998,
+            "height": 27.599999999999998
+          }
+        },
+        "outer-left-spark-3": {
+          "spark": {
+            "width": 18,
+            "height": 18
+          }
+        },
+        "outer-left-spark-4": {
+          "spark": {
+            "width": 22.8,
+            "height": 22.8
+          }
+        },
+        "outer-right-spark-0": {
+          "spark": {
+            "width": 18,
+            "height": 18
+          }
+        },
+        "outer-right-spark-1": {
+          "spark": {
+            "width": 22.8,
+            "height": 22.8
+          }
+        },
+        "outer-right-spark-2": {
+          "spark": {
+            "width": 27.599999999999998,
+            "height": 27.599999999999998
+          }
+        },
+        "outer-right-spark-3": {
+          "spark": {
+            "width": 18,
+            "height": 18
+          }
+        },
+        "outer-right-spark-4": {
+          "spark": {
+            "width": 22.8,
+            "height": 22.8
+          }
+        },
+        "rear-left-spark-0": {
+          "spark": {
+            "width": 6,
+            "height": 6
+          }
+        },
+        "rear-left-spark-1": {
+          "spark": {
+            "width": 7.6000000000000005,
+            "height": 7.6000000000000005
+          }
+        },
+        "rear-left-spark-2": {
+          "spark": {
+            "width": 9.200000000000001,
+            "height": 9.200000000000001
+          }
+        },
+        "rear-left-spark-3": {
+          "spark": {
+            "width": 6,
+            "height": 6
+          }
+        },
+        "rear-left-spark-4": {
+          "spark": {
+            "width": 7.6000000000000005,
+            "height": 7.6000000000000005
+          }
+        },
+        "rear-right-spark-0": {
+          "spark": {
+            "width": 6,
+            "height": 6
+          }
+        },
+        "rear-right-spark-1": {
+          "spark": {
+            "width": 7.6000000000000005,
+            "height": 7.6000000000000005
+          }
+        },
+        "rear-right-spark-2": {
+          "spark": {
+            "width": 9.200000000000001,
+            "height": 9.200000000000001
+          }
+        },
+        "rear-right-spark-3": {
+          "spark": {
+            "width": 6,
+            "height": 6
+          }
+        },
+        "rear-right-spark-4": {
+          "spark": {
+            "width": 7.6000000000000005,
+            "height": 7.6000000000000005
+          }
+        },
+        "flight-left-0": {
+          "spark": {
+            "width": 77.5,
+            "height": 50.839999999999996
+          }
+        },
+        "flight-left-1": {
+          "spark": {
+            "width": 45,
+            "height": 29.52
+          }
+        },
+        "flight-left-2": {
+          "spark": {
+            "width": 55,
+            "height": 36.08
+          }
+        },
+        "flight-left-3": {
+          "spark": {
+            "width": 92.5,
+            "height": 60.68
+          }
+        },
+        "flight-left-4": {
+          "spark": {
+            "width": 37.5,
+            "height": 24.599999999999998
+          }
+        },
+        "flight-left-5": {
+          "spark": {
+            "width": 51.25,
+            "height": 33.62
+          }
+        },
+        "flight-left-6": {
+          "spark": {
+            "width": 67.5,
+            "height": 44.279999999999994
+          }
+        },
+        "flight-left-7": {
+          "spark": {
+            "width": 47.5,
+            "height": 31.159999999999997
+          }
+        },
+        "flight-left-8": {
+          "spark": {
+            "width": 87.5,
+            "height": 57.4
+          }
+        },
+        "flight-left-9": {
+          "spark": {
+            "width": 50,
+            "height": 32.8
+          }
+        },
+        "flight-left-10": {
+          "spark": {
+            "width": 60,
+            "height": 39.36
+          }
+        },
+        "flight-left-11": {
+          "spark": {
+            "width": 37.5,
+            "height": 24.599999999999998
+          }
+        },
+        "flight-left-12": {
+          "spark": {
+            "width": 73.75,
+            "height": 48.379999999999995
+          }
+        },
+        "flight-left-13": {
+          "spark": {
+            "width": 46.25,
+            "height": 30.34
+          }
+        },
+        "flight-left-14": {
+          "spark": {
+            "width": 58.75,
+            "height": 38.54
+          }
+        },
+        "flight-left-15": {
+          "spark": {
+            "width": 52.5,
+            "height": 34.44
+          }
+        },
+        "flight-left-16": {
+          "spark": {
+            "width": 45,
+            "height": 29.52
+          }
+        },
+        "flight-left-17": {
+          "spark": {
+            "width": 62.5,
+            "height": 41
+          }
+        },
+        "flight-right-0": {
+          "spark": {
+            "width": 77.5,
+            "height": 50.839999999999996
+          }
+        },
+        "flight-right-1": {
+          "spark": {
+            "width": 45,
+            "height": 29.52
+          }
+        },
+        "flight-right-2": {
+          "spark": {
+            "width": 55,
+            "height": 36.08
+          }
+        },
+        "flight-right-3": {
+          "spark": {
+            "width": 92.5,
+            "height": 60.68
+          }
+        },
+        "flight-right-4": {
+          "spark": {
+            "width": 37.5,
+            "height": 24.599999999999998
+          }
+        },
+        "flight-right-5": {
+          "spark": {
+            "width": 51.25,
+            "height": 33.62
+          }
+        },
+        "flight-right-6": {
+          "spark": {
+            "width": 67.5,
+            "height": 44.279999999999994
+          }
+        },
+        "flight-right-7": {
+          "spark": {
+            "width": 47.5,
+            "height": 31.159999999999997
+          }
+        },
+        "flight-right-8": {
+          "spark": {
+            "width": 87.5,
+            "height": 57.4
+          }
+        },
+        "flight-right-9": {
+          "spark": {
+            "width": 50,
+            "height": 32.8
+          }
+        },
+        "flight-right-10": {
+          "spark": {
+            "width": 60,
+            "height": 39.36
+          }
+        },
+        "flight-right-11": {
+          "spark": {
+            "width": 37.5,
+            "height": 24.599999999999998
+          }
+        },
+        "flight-right-12": {
+          "spark": {
+            "width": 73.75,
+            "height": 48.379999999999995
+          }
+        },
+        "flight-right-13": {
+          "spark": {
+            "width": 46.25,
+            "height": 30.34
+          }
+        },
+        "flight-right-14": {
+          "spark": {
+            "width": 58.75,
+            "height": 38.54
+          }
+        },
+        "flight-right-15": {
+          "spark": {
+            "width": 52.5,
+            "height": 34.44
+          }
+        },
+        "flight-right-16": {
+          "spark": {
+            "width": 45,
+            "height": 29.52
+          }
+        },
+        "flight-right-17": {
+          "spark": {
+            "width": 62.5,
+            "height": 41
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "idle": {
+      "bones": {
+        "upper-left-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 34
+            },
+            {
+              "time": 0.5,
+              "x": 6.888,
+              "y": 31.412
+            },
+            {
+              "time": 1,
+              "x": 12.728,
+              "y": 24.042
+            },
+            {
+              "time": 1.5,
+              "x": 16.63,
+              "y": 13.011
+            },
+            {
+              "time": 2,
+              "x": 18,
+              "y": 0
+            },
+            {
+              "time": 2.5,
+              "x": 16.63,
+              "y": -13.011
+            },
+            {
+              "time": 3,
+              "x": 12.728,
+              "y": -24.042
+            },
+            {
+              "time": 3.5,
+              "x": 6.888,
+              "y": -31.412
+            },
+            {
+              "time": 4,
+              "x": 0,
+              "y": -34
+            },
+            {
+              "time": 4.5,
+              "x": -6.888,
+              "y": -31.412
+            },
+            {
+              "time": 5,
+              "x": -12.728,
+              "y": -24.042
+            },
+            {
+              "time": 5.5,
+              "x": -16.63,
+              "y": -13.011
+            },
+            {
+              "time": 6,
+              "x": -18,
+              "y": 0
+            },
+            {
+              "time": 6.5,
+              "x": -16.63,
+              "y": 13.011
+            },
+            {
+              "time": 7,
+              "x": -12.728,
+              "y": 24.042
+            },
+            {
+              "time": 7.5,
+              "x": -6.888,
+              "y": 31.412
+            },
+            {
+              "time": 8,
+              "x": 0,
+              "y": 34
+            }
+          ]
+        },
+        "upper-right-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 17.85,
+              "y": -4.381
+            },
+            {
+              "time": 0.5,
+              "x": 15.604,
+              "y": -16.95
+            },
+            {
+              "time": 1,
+              "x": 10.982,
+              "y": -26.939
+            },
+            {
+              "time": 1.5,
+              "x": 4.688,
+              "y": -32.827
+            },
+            {
+              "time": 2,
+              "x": -2.319,
+              "y": -33.717
+            },
+            {
+              "time": 2.5,
+              "x": -8.974,
+              "y": -29.474
+            },
+            {
+              "time": 3,
+              "x": -14.262,
+              "y": -20.744
+            },
+            {
+              "time": 3.5,
+              "x": -17.379,
+              "y": -8.856
+            },
+            {
+              "time": 4,
+              "x": -17.85,
+              "y": 4.381
+            },
+            {
+              "time": 4.5,
+              "x": -15.604,
+              "y": 16.95
+            },
+            {
+              "time": 5,
+              "x": -10.982,
+              "y": 26.939
+            },
+            {
+              "time": 5.5,
+              "x": -4.688,
+              "y": 32.827
+            },
+            {
+              "time": 6,
+              "x": 2.319,
+              "y": 33.717
+            },
+            {
+              "time": 6.5,
+              "x": 8.974,
+              "y": 29.474
+            },
+            {
+              "time": 7,
+              "x": 14.262,
+              "y": 20.744
+            },
+            {
+              "time": 7.5,
+              "x": 17.379,
+              "y": 8.856
+            },
+            {
+              "time": 8,
+              "x": 17.85,
+              "y": -4.381
+            }
+          ]
+        },
+        "outer-left-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": -5.52,
+              "y": -39.445
+            },
+            {
+              "time": 0.5,
+              "x": -13.091,
+              "y": -32.453
+            },
+            {
+              "time": 1,
+              "x": -18.669,
+              "y": -20.52
+            },
+            {
+              "time": 1.5,
+              "x": -21.406,
+              "y": -5.463
+            },
+            {
+              "time": 2,
+              "x": -20.883,
+              "y": 10.426
+            },
+            {
+              "time": 2.5,
+              "x": -17.181,
+              "y": 24.728
+            },
+            {
+              "time": 3,
+              "x": -10.863,
+              "y": 35.264
+            },
+            {
+              "time": 3.5,
+              "x": -2.892,
+              "y": 40.433
+            },
+            {
+              "time": 4,
+              "x": 5.52,
+              "y": 39.445
+            },
+            {
+              "time": 4.5,
+              "x": 13.091,
+              "y": 32.453
+            },
+            {
+              "time": 5,
+              "x": 18.669,
+              "y": 20.52
+            },
+            {
+              "time": 5.5,
+              "x": 21.406,
+              "y": 5.463
+            },
+            {
+              "time": 6,
+              "x": 20.883,
+              "y": -10.426
+            },
+            {
+              "time": 6.5,
+              "x": 17.181,
+              "y": -24.728
+            },
+            {
+              "time": 7,
+              "x": 10.863,
+              "y": -35.264
+            },
+            {
+              "time": 7.5,
+              "x": 2.892,
+              "y": -40.433
+            },
+            {
+              "time": 8,
+              "x": -5.52,
+              "y": -39.445
+            }
+          ]
+        },
+        "outer-right-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": -19.998,
+              "y": 15.421
+            },
+            {
+              "time": 0.5,
+              "x": -15.351,
+              "y": 28.703
+            },
+            {
+              "time": 1,
+              "x": -8.367,
+              "y": 37.614
+            },
+            {
+              "time": 1.5,
+              "x": -0.11,
+              "y": 40.799
+            },
+            {
+              "time": 2,
+              "x": 8.164,
+              "y": 37.773
+            },
+            {
+              "time": 2.5,
+              "x": 15.196,
+              "y": 28.996
+            },
+            {
+              "time": 3,
+              "x": 19.913,
+              "y": 15.805
+            },
+            {
+              "time": 3.5,
+              "x": 21.6,
+              "y": 0.208
+            },
+            {
+              "time": 4,
+              "x": 19.998,
+              "y": -15.421
+            },
+            {
+              "time": 4.5,
+              "x": 15.351,
+              "y": -28.703
+            },
+            {
+              "time": 5,
+              "x": 8.367,
+              "y": -37.614
+            },
+            {
+              "time": 5.5,
+              "x": 0.11,
+              "y": -40.799
+            },
+            {
+              "time": 6,
+              "x": -8.164,
+              "y": -37.773
+            },
+            {
+              "time": 6.5,
+              "x": -15.196,
+              "y": -28.996
+            },
+            {
+              "time": 7,
+              "x": -19.913,
+              "y": -15.805
+            },
+            {
+              "time": 7.5,
+              "x": -21.6,
+              "y": -0.208
+            },
+            {
+              "time": 8,
+              "x": -19.998,
+              "y": 15.421
+            }
+          ]
+        },
+        "rear-left-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 3.558,
+              "y": 11.824
+            },
+            {
+              "time": 0.5,
+              "x": 5.682,
+              "y": 8.352
+            },
+            {
+              "time": 1,
+              "x": 6.942,
+              "y": 3.609
+            },
+            {
+              "time": 1.5,
+              "x": 7.145,
+              "y": -1.684
+            },
+            {
+              "time": 2,
+              "x": 6.26,
+              "y": -6.72
+            },
+            {
+              "time": 2.5,
+              "x": 4.422,
+              "y": -10.733
+            },
+            {
+              "time": 3,
+              "x": 1.911,
+              "y": -13.112
+            },
+            {
+              "time": 3.5,
+              "x": -0.891,
+              "y": -13.495
+            },
+            {
+              "time": 4,
+              "x": -3.558,
+              "y": -11.824
+            },
+            {
+              "time": 4.5,
+              "x": -5.682,
+              "y": -8.352
+            },
+            {
+              "time": 5,
+              "x": -6.942,
+              "y": -3.609
+            },
+            {
+              "time": 5.5,
+              "x": -7.145,
+              "y": 1.684
+            },
+            {
+              "time": 6,
+              "x": -6.26,
+              "y": 6.72
+            },
+            {
+              "time": 6.5,
+              "x": -4.422,
+              "y": 10.733
+            },
+            {
+              "time": 7,
+              "x": -1.911,
+              "y": 13.112
+            },
+            {
+              "time": 7.5,
+              "x": 0.891,
+              "y": 13.495
+            },
+            {
+              "time": 8,
+              "x": 3.558,
+              "y": 11.824
+            }
+          ]
+        },
+        "rear-right-smoke": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 5.749,
+              "y": -8.187
+            },
+            {
+              "time": 0.5,
+              "x": 3.653,
+              "y": -11.72
+            },
+            {
+              "time": 1,
+              "x": 1,
+              "y": -13.468
+            },
+            {
+              "time": 1.5,
+              "x": -1.804,
+              "y": -13.166
+            },
+            {
+              "time": 2,
+              "x": -4.334,
+              "y": -10.859
+            },
+            {
+              "time": 2.5,
+              "x": -6.205,
+              "y": -6.9
+            },
+            {
+              "time": 3,
+              "x": -7.13,
+              "y": -1.889
+            },
+            {
+              "time": 3.5,
+              "x": -6.97,
+              "y": 3.408
+            },
+            {
+              "time": 4,
+              "x": -5.749,
+              "y": 8.187
+            },
+            {
+              "time": 4.5,
+              "x": -3.653,
+              "y": 11.72
+            },
+            {
+              "time": 5,
+              "x": -1,
+              "y": 13.468
+            },
+            {
+              "time": 5.5,
+              "x": 1.804,
+              "y": 13.166
+            },
+            {
+              "time": 6,
+              "x": 4.334,
+              "y": 10.859
+            },
+            {
+              "time": 6.5,
+              "x": 6.205,
+              "y": 6.9
+            },
+            {
+              "time": 7,
+              "x": 7.13,
+              "y": 1.889
+            },
+            {
+              "time": 7.5,
+              "x": 6.97,
+              "y": -3.408
+            },
+            {
+              "time": 8,
+              "x": 5.749,
+              "y": -8.187
+            }
+          ]
+        },
+        "upper-left-spark-0": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.6,
+              "x": -8.4,
+              "y": 57
+            },
+            {
+              "time": 1.2,
+              "x": -28,
+              "y": 95
+            }
+          ]
+        },
+        "upper-left-spark-1": {
+          "translate": [
+            {
+              "time": 1.5,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.275,
+              "x": -4.2,
+              "y": 70.2
+            },
+            {
+              "time": 3.05,
+              "x": -14,
+              "y": 117
+            }
+          ]
+        },
+        "upper-left-spark-2": {
+          "translate": [
+            {
+              "time": 3,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.95,
+              "x": 0,
+              "y": 83.4
+            },
+            {
+              "time": 4.9,
+              "x": 0,
+              "y": 139
+            }
+          ]
+        },
+        "upper-left-spark-3": {
+          "translate": [
+            {
+              "time": 4.5,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.1,
+              "x": 4.2,
+              "y": 96.6
+            },
+            {
+              "time": 5.7,
+              "x": 14,
+              "y": 161
+            }
+          ]
+        },
+        "upper-left-spark-4": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.775,
+              "x": 8.4,
+              "y": 109.8
+            },
+            {
+              "time": 1.55,
+              "x": 28,
+              "y": 183
+            }
+          ]
+        },
+        "upper-right-spark-0": {
+          "translate": [
+            {
+              "time": 0.37,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.145,
+              "x": -8.4,
+              "y": 57
+            },
+            {
+              "time": 1.92,
+              "x": -28,
+              "y": 95
+            }
+          ]
+        },
+        "upper-right-spark-1": {
+          "translate": [
+            {
+              "time": 1.87,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.82,
+              "x": -4.2,
+              "y": 70.2
+            },
+            {
+              "time": 3.77,
+              "x": -14,
+              "y": 117
+            }
+          ]
+        },
+        "upper-right-spark-2": {
+          "translate": [
+            {
+              "time": 3.37,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.97,
+              "x": 0,
+              "y": 83.4
+            },
+            {
+              "time": 4.57,
+              "x": 0,
+              "y": 139
+            }
+          ]
+        },
+        "upper-right-spark-3": {
+          "translate": [
+            {
+              "time": 4.87,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.645,
+              "x": 4.2,
+              "y": 96.6
+            },
+            {
+              "time": 6.42,
+              "x": 14,
+              "y": 161
+            }
+          ]
+        },
+        "upper-right-spark-4": {
+          "translate": [
+            {
+              "time": 0.37,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.32,
+              "x": 8.4,
+              "y": 109.8
+            },
+            {
+              "time": 2.27,
+              "x": 28,
+              "y": 183
+            }
+          ]
+        },
+        "outer-left-spark-0": {
+          "translate": [
+            {
+              "time": 0.74,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.69,
+              "x": -10.08,
+              "y": 68.4
+            },
+            {
+              "time": 2.64,
+              "x": -33.6,
+              "y": 114
+            }
+          ]
+        },
+        "outer-left-spark-1": {
+          "translate": [
+            {
+              "time": 2.24,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.84,
+              "x": -5.04,
+              "y": 84.24
+            },
+            {
+              "time": 3.44,
+              "x": -16.8,
+              "y": 140.4
+            }
+          ]
+        },
+        "outer-left-spark-2": {
+          "translate": [
+            {
+              "time": 3.74,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.515,
+              "x": 0,
+              "y": 100.08
+            },
+            {
+              "time": 5.29,
+              "x": 0,
+              "y": 166.8
+            }
+          ]
+        },
+        "outer-left-spark-3": {
+          "translate": [
+            {
+              "time": 5.24,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 6.19,
+              "x": 5.04,
+              "y": 115.92
+            },
+            {
+              "time": 7.14,
+              "x": 16.8,
+              "y": 193.2
+            }
+          ]
+        },
+        "outer-left-spark-4": {
+          "translate": [
+            {
+              "time": 0.74,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.34,
+              "x": 10.08,
+              "y": 131.76
+            },
+            {
+              "time": 1.94,
+              "x": 33.6,
+              "y": 219.6
+            }
+          ]
+        },
+        "outer-right-spark-0": {
+          "translate": [
+            {
+              "time": 1.11,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.71,
+              "x": -10.08,
+              "y": 68.4
+            },
+            {
+              "time": 2.31,
+              "x": -33.6,
+              "y": 114
+            }
+          ]
+        },
+        "outer-right-spark-1": {
+          "translate": [
+            {
+              "time": 2.61,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.385,
+              "x": -5.04,
+              "y": 84.24
+            },
+            {
+              "time": 4.16,
+              "x": -16.8,
+              "y": 140.4
+            }
+          ]
+        },
+        "outer-right-spark-2": {
+          "translate": [
+            {
+              "time": 4.11,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.06,
+              "x": 0,
+              "y": 100.08
+            },
+            {
+              "time": 6.01,
+              "x": 0,
+              "y": 166.8
+            }
+          ]
+        },
+        "outer-right-spark-3": {
+          "translate": [
+            {
+              "time": 5.61,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 6.21,
+              "x": 5.04,
+              "y": 115.92
+            },
+            {
+              "time": 6.81,
+              "x": 16.8,
+              "y": 193.2
+            }
+          ]
+        },
+        "outer-right-spark-4": {
+          "translate": [
+            {
+              "time": 1.11,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.885,
+              "x": 10.08,
+              "y": 131.76
+            },
+            {
+              "time": 2.66,
+              "x": 33.6,
+              "y": 219.6
+            }
+          ]
+        },
+        "rear-left-spark-0": {
+          "translate": [
+            {
+              "time": 1.48,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.255,
+              "x": -3.36,
+              "y": 22.8
+            },
+            {
+              "time": 3.03,
+              "x": -11.2,
+              "y": 38
+            }
+          ]
+        },
+        "rear-left-spark-1": {
+          "translate": [
+            {
+              "time": 2.98,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.93,
+              "x": -1.68,
+              "y": 28.08
+            },
+            {
+              "time": 4.88,
+              "x": -5.6,
+              "y": 46.8
+            }
+          ]
+        },
+        "rear-left-spark-2": {
+          "translate": [
+            {
+              "time": 4.48,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.08,
+              "x": 0,
+              "y": 33.36
+            },
+            {
+              "time": 5.68,
+              "x": 0,
+              "y": 55.6
+            }
+          ]
+        },
+        "rear-left-spark-3": {
+          "translate": [
+            {
+              "time": 5.98,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 6.755,
+              "x": 1.68,
+              "y": 38.64
+            },
+            {
+              "time": 7.53,
+              "x": 5.6,
+              "y": 64.4
+            }
+          ]
+        },
+        "rear-left-spark-4": {
+          "translate": [
+            {
+              "time": 1.48,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.43,
+              "x": 3.36,
+              "y": 43.92
+            },
+            {
+              "time": 3.38,
+              "x": 11.2,
+              "y": 73.2
+            }
+          ]
+        },
+        "rear-right-spark-0": {
+          "translate": [
+            {
+              "time": 1.85,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.8,
+              "x": -3.36,
+              "y": 22.8
+            },
+            {
+              "time": 3.75,
+              "x": -11.2,
+              "y": 38
+            }
+          ]
+        },
+        "rear-right-spark-1": {
+          "translate": [
+            {
+              "time": 3.35,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.95,
+              "x": -1.68,
+              "y": 28.08
+            },
+            {
+              "time": 4.55,
+              "x": -5.6,
+              "y": 46.8
+            }
+          ]
+        },
+        "rear-right-spark-2": {
+          "translate": [
+            {
+              "time": 4.85,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.625,
+              "x": 0,
+              "y": 33.36
+            },
+            {
+              "time": 6.4,
+              "x": 0,
+              "y": 55.6
+            }
+          ]
+        },
+        "rear-right-spark-3": {
+          "translate": [
+            {
+              "time": 0.35,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.3,
+              "x": 1.68,
+              "y": 38.64
+            },
+            {
+              "time": 2.25,
+              "x": 5.6,
+              "y": 64.4
+            }
+          ]
+        },
+        "rear-right-spark-4": {
+          "translate": [
+            {
+              "time": 1.85,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.45,
+              "x": 3.36,
+              "y": 43.92
+            },
+            {
+              "time": 3.05,
+              "x": 11.2,
+              "y": 73.2
+            }
+          ]
+        },
+        "flight-left-0": {
+          "translate": [
+            {
+              "time": 0.1,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.265,
+              "x": 11.362,
+              "y": 67
+            },
+            {
+              "time": 0.76,
+              "x": 40.319,
+              "y": 268
+            },
+            {
+              "time": 1.255,
+              "x": 55.162,
+              "y": 469
+            },
+            {
+              "time": 1.75,
+              "x": 58,
+              "y": 670
+            }
+          ]
+        },
+        "flight-left-1": {
+          "translate": [
+            {
+              "time": 0.7,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.92,
+              "x": -2.038,
+              "y": 57
+            },
+            {
+              "time": 1.58,
+              "x": -13.281,
+              "y": 228
+            },
+            {
+              "time": 2.24,
+              "x": -38.638,
+              "y": 399
+            },
+            {
+              "time": 2.9,
+              "x": -76,
+              "y": 570
+            }
+          ]
+        },
+        "flight-left-2": {
+          "translate": [
+            {
+              "time": 1.4,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.59,
+              "x": 12.762,
+              "y": 54
+            },
+            {
+              "time": 2.16,
+              "x": 45.919,
+              "y": 216
+            },
+            {
+              "time": 2.73,
+              "x": 64.962,
+              "y": 378
+            },
+            {
+              "time": 3.3,
+              "x": 72,
+              "y": 540
+            }
+          ]
+        },
+        "flight-left-3": {
+          "translate": [
+            {
+              "time": 2.1,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.255,
+              "x": 1.062,
+              "y": 51
+            },
+            {
+              "time": 2.72,
+              "x": -0.881,
+              "y": 204
+            },
+            {
+              "time": 3.185,
+              "x": -16.938,
+              "y": 357
+            },
+            {
+              "time": 3.65,
+              "x": -45,
+              "y": 510
+            }
+          ]
+        },
+        "flight-left-4": {
+          "translate": [
+            {
+              "time": 2.85,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.09,
+              "x": 8.762,
+              "y": 62
+            },
+            {
+              "time": 3.81,
+              "x": 29.919,
+              "y": 248
+            },
+            {
+              "time": 4.53,
+              "x": 36.962,
+              "y": 434
+            },
+            {
+              "time": 5.25,
+              "x": 32,
+              "y": 620
+            }
+          ]
+        },
+        "flight-left-5": {
+          "translate": [
+            {
+              "time": 3.6,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.78,
+              "x": 11.762,
+              "y": 47.5
+            },
+            {
+              "time": 4.32,
+              "x": 41.919,
+              "y": 190
+            },
+            {
+              "time": 4.86,
+              "x": 57.962,
+              "y": 332.5
+            },
+            {
+              "time": 5.4,
+              "x": 62,
+              "y": 475
+            }
+          ]
+        },
+        "flight-left-6": {
+          "translate": [
+            {
+              "time": 4.1,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.315,
+              "x": 0.362,
+              "y": 69
+            },
+            {
+              "time": 4.96,
+              "x": -3.681,
+              "y": 276
+            },
+            {
+              "time": 5.605,
+              "x": -21.838,
+              "y": 483
+            },
+            {
+              "time": 6.25,
+              "x": -52,
+              "y": 690
+            }
+          ]
+        },
+        "flight-left-7": {
+          "translate": [
+            {
+              "time": 4.85,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.02,
+              "x": 11.562,
+              "y": 53
+            },
+            {
+              "time": 5.53,
+              "x": 41.119,
+              "y": 212
+            },
+            {
+              "time": 6.04,
+              "x": 56.562,
+              "y": 371
+            },
+            {
+              "time": 6.55,
+              "x": 60,
+              "y": 530
+            }
+          ]
+        },
+        "flight-left-8": {
+          "translate": [
+            {
+              "time": 5.7,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.88,
+              "x": 8.962,
+              "y": 56.5
+            },
+            {
+              "time": 6.42,
+              "x": 30.719,
+              "y": 226
+            },
+            {
+              "time": 6.96,
+              "x": 38.362,
+              "y": 395.5
+            },
+            {
+              "time": 7.5,
+              "x": 34,
+              "y": 565
+            }
+          ]
+        },
+        "flight-left-9": {
+          "translate": [
+            {
+              "time": 6.2,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 6.365,
+              "x": 1.762,
+              "y": 58
+            },
+            {
+              "time": 6.86,
+              "x": 1.919,
+              "y": 232
+            },
+            {
+              "time": 7.355,
+              "x": -12.038,
+              "y": 406
+            },
+            {
+              "time": 7.85,
+              "x": -38,
+              "y": 580
+            }
+          ]
+        },
+        "flight-left-10": {
+          "translate": [
+            {
+              "time": 0.35,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.585,
+              "x": 8.762,
+              "y": 82
+            },
+            {
+              "time": 1.29,
+              "x": 29.919,
+              "y": 328
+            },
+            {
+              "time": 1.995,
+              "x": 36.962,
+              "y": 574
+            },
+            {
+              "time": 2.7,
+              "x": 32,
+              "y": 820
+            }
+          ]
+        },
+        "flight-left-11": {
+          "translate": [
+            {
+              "time": 1.65,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.84,
+              "x": 0.062,
+              "y": 66
+            },
+            {
+              "time": 2.41,
+              "x": -4.881,
+              "y": 264
+            },
+            {
+              "time": 2.98,
+              "x": -23.938,
+              "y": 462
+            },
+            {
+              "time": 3.55,
+              "x": -55,
+              "y": 660
+            }
+          ]
+        },
+        "flight-left-12": {
+          "translate": [
+            {
+              "time": 3.05,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.265,
+              "x": 12.162,
+              "y": 79
+            },
+            {
+              "time": 3.91,
+              "x": 43.519,
+              "y": 316
+            },
+            {
+              "time": 4.555,
+              "x": 60.762,
+              "y": 553
+            },
+            {
+              "time": 5.2,
+              "x": 66,
+              "y": 790
+            }
+          ]
+        },
+        "flight-left-13": {
+          "translate": [
+            {
+              "time": 4.25,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.5,
+              "x": -1.638,
+              "y": 83
+            },
+            {
+              "time": 5.25,
+              "x": -11.681,
+              "y": 332
+            },
+            {
+              "time": 6,
+              "x": -35.838,
+              "y": 581
+            },
+            {
+              "time": 6.75,
+              "x": -72,
+              "y": 830
+            }
+          ]
+        },
+        "flight-left-14": {
+          "translate": [
+            {
+              "time": 5.75,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.96,
+              "x": 10.162,
+              "y": 67.5
+            },
+            {
+              "time": 6.59,
+              "x": 35.519,
+              "y": 270
+            },
+            {
+              "time": 7.22,
+              "x": 46.762,
+              "y": 472.5
+            },
+            {
+              "time": 7.85,
+              "x": 46,
+              "y": 675
+            }
+          ]
+        },
+        "flight-left-15": {
+          "translate": [
+            {
+              "time": 0.9,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.065,
+              "x": -1.238,
+              "y": 76
+            },
+            {
+              "time": 1.56,
+              "x": -10.081,
+              "y": 304
+            },
+            {
+              "time": 2.055,
+              "x": -33.038,
+              "y": 532
+            },
+            {
+              "time": 2.55,
+              "x": -68,
+              "y": 760
+            }
+          ]
+        },
+        "flight-left-16": {
+          "translate": [
+            {
+              "time": 2.65,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.83,
+              "x": 10.662,
+              "y": 82
+            },
+            {
+              "time": 3.37,
+              "x": 37.519,
+              "y": 328
+            },
+            {
+              "time": 3.91,
+              "x": 50.262,
+              "y": 574
+            },
+            {
+              "time": 4.45,
+              "x": 51,
+              "y": 820
+            }
+          ]
+        },
+        "flight-left-17": {
+          "translate": [
+            {
+              "time": 4.65,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.845,
+              "x": 1.362,
+              "y": 72
+            },
+            {
+              "time": 5.43,
+              "x": 0.319,
+              "y": 288
+            },
+            {
+              "time": 6.015,
+              "x": -14.838,
+              "y": 504
+            },
+            {
+              "time": 6.6,
+              "x": -42,
+              "y": 720
+            }
+          ]
+        },
+        "flight-right-0": {
+          "translate": [
+            {
+              "time": 6.25,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 6.415,
+              "x": -11.362,
+              "y": 67
+            },
+            {
+              "time": 6.91,
+              "x": -40.319,
+              "y": 268
+            },
+            {
+              "time": 7.405,
+              "x": -55.162,
+              "y": 469
+            },
+            {
+              "time": 7.9,
+              "x": -58,
+              "y": 670
+            }
+          ]
+        },
+        "flight-right-1": {
+          "translate": [
+            {
+              "time": 5.1,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.32,
+              "x": 2.038,
+              "y": 57
+            },
+            {
+              "time": 5.98,
+              "x": 13.281,
+              "y": 228
+            },
+            {
+              "time": 6.64,
+              "x": 38.638,
+              "y": 399
+            },
+            {
+              "time": 7.3,
+              "x": 76,
+              "y": 570
+            }
+          ]
+        },
+        "flight-right-2": {
+          "translate": [
+            {
+              "time": 4.7,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.89,
+              "x": -12.762,
+              "y": 54
+            },
+            {
+              "time": 5.46,
+              "x": -45.919,
+              "y": 216
+            },
+            {
+              "time": 6.03,
+              "x": -64.962,
+              "y": 378
+            },
+            {
+              "time": 6.6,
+              "x": -72,
+              "y": 540
+            }
+          ]
+        },
+        "flight-right-3": {
+          "translate": [
+            {
+              "time": 4.35,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.505,
+              "x": -1.062,
+              "y": 51
+            },
+            {
+              "time": 4.97,
+              "x": 0.881,
+              "y": 204
+            },
+            {
+              "time": 5.435,
+              "x": 16.938,
+              "y": 357
+            },
+            {
+              "time": 5.9,
+              "x": 45,
+              "y": 510
+            }
+          ]
+        },
+        "flight-right-4": {
+          "translate": [
+            {
+              "time": 2.75,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.99,
+              "x": -8.762,
+              "y": 62
+            },
+            {
+              "time": 3.71,
+              "x": -29.919,
+              "y": 248
+            },
+            {
+              "time": 4.43,
+              "x": -36.962,
+              "y": 434
+            },
+            {
+              "time": 5.15,
+              "x": -32,
+              "y": 620
+            }
+          ]
+        },
+        "flight-right-5": {
+          "translate": [
+            {
+              "time": 2.6,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 2.78,
+              "x": -11.762,
+              "y": 47.5
+            },
+            {
+              "time": 3.32,
+              "x": -41.919,
+              "y": 190
+            },
+            {
+              "time": 3.86,
+              "x": -57.962,
+              "y": 332.5
+            },
+            {
+              "time": 4.4,
+              "x": -62,
+              "y": 475
+            }
+          ]
+        },
+        "flight-right-6": {
+          "translate": [
+            {
+              "time": 1.75,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.965,
+              "x": -0.362,
+              "y": 69
+            },
+            {
+              "time": 2.61,
+              "x": 3.681,
+              "y": 276
+            },
+            {
+              "time": 3.255,
+              "x": 21.838,
+              "y": 483
+            },
+            {
+              "time": 3.9,
+              "x": 52,
+              "y": 690
+            }
+          ]
+        },
+        "flight-right-7": {
+          "translate": [
+            {
+              "time": 1.45,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.62,
+              "x": -11.562,
+              "y": 53
+            },
+            {
+              "time": 2.13,
+              "x": -41.119,
+              "y": 212
+            },
+            {
+              "time": 2.64,
+              "x": -56.562,
+              "y": 371
+            },
+            {
+              "time": 3.15,
+              "x": -60,
+              "y": 530
+            }
+          ]
+        },
+        "flight-right-8": {
+          "translate": [
+            {
+              "time": 0.5,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.68,
+              "x": -8.962,
+              "y": 56.5
+            },
+            {
+              "time": 1.22,
+              "x": -30.719,
+              "y": 226
+            },
+            {
+              "time": 1.76,
+              "x": -38.362,
+              "y": 395.5
+            },
+            {
+              "time": 2.3,
+              "x": -34,
+              "y": 565
+            }
+          ]
+        },
+        "flight-right-9": {
+          "translate": [
+            {
+              "time": 0.15,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.315,
+              "x": -1.762,
+              "y": 58
+            },
+            {
+              "time": 0.81,
+              "x": -1.919,
+              "y": 232
+            },
+            {
+              "time": 1.305,
+              "x": 12.038,
+              "y": 406
+            },
+            {
+              "time": 1.8,
+              "x": 38,
+              "y": 580
+            }
+          ]
+        },
+        "flight-right-10": {
+          "translate": [
+            {
+              "time": 5.3,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.535,
+              "x": -8.762,
+              "y": 82
+            },
+            {
+              "time": 6.24,
+              "x": -29.919,
+              "y": 328
+            },
+            {
+              "time": 6.945,
+              "x": -36.962,
+              "y": 574
+            },
+            {
+              "time": 7.65,
+              "x": -32,
+              "y": 820
+            }
+          ]
+        },
+        "flight-right-11": {
+          "translate": [
+            {
+              "time": 4.45,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 4.64,
+              "x": -0.062,
+              "y": 66
+            },
+            {
+              "time": 5.21,
+              "x": 4.881,
+              "y": 264
+            },
+            {
+              "time": 5.78,
+              "x": 23.938,
+              "y": 462
+            },
+            {
+              "time": 6.35,
+              "x": 55,
+              "y": 660
+            }
+          ]
+        },
+        "flight-right-12": {
+          "translate": [
+            {
+              "time": 2.8,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.015,
+              "x": -12.162,
+              "y": 79
+            },
+            {
+              "time": 3.66,
+              "x": -43.519,
+              "y": 316
+            },
+            {
+              "time": 4.305,
+              "x": -60.762,
+              "y": 553
+            },
+            {
+              "time": 4.95,
+              "x": -66,
+              "y": 790
+            }
+          ]
+        },
+        "flight-right-13": {
+          "translate": [
+            {
+              "time": 1.25,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.5,
+              "x": 1.638,
+              "y": 83
+            },
+            {
+              "time": 2.25,
+              "x": 11.681,
+              "y": 332
+            },
+            {
+              "time": 3,
+              "x": 35.838,
+              "y": 581
+            },
+            {
+              "time": 3.75,
+              "x": 72,
+              "y": 830
+            }
+          ]
+        },
+        "flight-right-14": {
+          "translate": [
+            {
+              "time": 0.15,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.36,
+              "x": -10.162,
+              "y": 67.5
+            },
+            {
+              "time": 0.99,
+              "x": -35.519,
+              "y": 270
+            },
+            {
+              "time": 1.62,
+              "x": -46.762,
+              "y": 472.5
+            },
+            {
+              "time": 2.25,
+              "x": -46,
+              "y": 675
+            }
+          ]
+        },
+        "flight-right-15": {
+          "translate": [
+            {
+              "time": 5.45,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 5.615,
+              "x": 1.238,
+              "y": 76
+            },
+            {
+              "time": 6.11,
+              "x": 10.081,
+              "y": 304
+            },
+            {
+              "time": 6.605,
+              "x": 33.038,
+              "y": 532
+            },
+            {
+              "time": 7.1,
+              "x": 68,
+              "y": 760
+            }
+          ]
+        },
+        "flight-right-16": {
+          "translate": [
+            {
+              "time": 3.55,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 3.73,
+              "x": -10.662,
+              "y": 82
+            },
+            {
+              "time": 4.27,
+              "x": -37.519,
+              "y": 328
+            },
+            {
+              "time": 4.81,
+              "x": -50.262,
+              "y": 574
+            },
+            {
+              "time": 5.35,
+              "x": -51,
+              "y": 820
+            }
+          ]
+        },
+        "flight-right-17": {
+          "translate": [
+            {
+              "time": 1.4,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.595,
+              "x": -1.362,
+              "y": 72
+            },
+            {
+              "time": 2.18,
+              "x": -0.319,
+              "y": 288
+            },
+            {
+              "time": 2.765,
+              "x": 14.838,
+              "y": 504
+            },
+            {
+              "time": 3.35,
+              "x": 42,
+              "y": 720
+            }
+          ]
+        }
+      },
+      "slots": {
+        "upper-left-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.04
+            },
+            {
+              "time": 0.5,
+              "value": 0.047
+            },
+            {
+              "time": 1,
+              "value": 0.066
+            },
+            {
+              "time": 1.5,
+              "value": 0.096
+            },
+            {
+              "time": 2,
+              "value": 0.13
+            },
+            {
+              "time": 2.5,
+              "value": 0.164
+            },
+            {
+              "time": 3,
+              "value": 0.194
+            },
+            {
+              "time": 3.5,
+              "value": 0.213
+            },
+            {
+              "time": 4,
+              "value": 0.22
+            },
+            {
+              "time": 4.5,
+              "value": 0.213
+            },
+            {
+              "time": 5,
+              "value": 0.194
+            },
+            {
+              "time": 5.5,
+              "value": 0.164
+            },
+            {
+              "time": 6,
+              "value": 0.13
+            },
+            {
+              "time": 6.5,
+              "value": 0.096
+            },
+            {
+              "time": 7,
+              "value": 0.066
+            },
+            {
+              "time": 7.5,
+              "value": 0.047
+            },
+            {
+              "time": 8,
+              "value": 0.04
+            }
+          ]
+        },
+        "upper-right-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.142
+            },
+            {
+              "time": 0.5,
+              "value": 0.175
+            },
+            {
+              "time": 1,
+              "value": 0.201
+            },
+            {
+              "time": 1.5,
+              "value": 0.217
+            },
+            {
+              "time": 2,
+              "value": 0.219
+            },
+            {
+              "time": 2.5,
+              "value": 0.208
+            },
+            {
+              "time": 3,
+              "value": 0.185
+            },
+            {
+              "time": 3.5,
+              "value": 0.153
+            },
+            {
+              "time": 4,
+              "value": 0.118
+            },
+            {
+              "time": 4.5,
+              "value": 0.085
+            },
+            {
+              "time": 5,
+              "value": 0.059
+            },
+            {
+              "time": 5.5,
+              "value": 0.043
+            },
+            {
+              "time": 6,
+              "value": 0.041
+            },
+            {
+              "time": 6.5,
+              "value": 0.052
+            },
+            {
+              "time": 7,
+              "value": 0.075
+            },
+            {
+              "time": 7.5,
+              "value": 0.107
+            },
+            {
+              "time": 8,
+              "value": 0.142
+            }
+          ]
+        },
+        "outer-left-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.217
+            },
+            {
+              "time": 0.5,
+              "value": 0.202
+            },
+            {
+              "time": 1,
+              "value": 0.175
+            },
+            {
+              "time": 1.5,
+              "value": 0.142
+            },
+            {
+              "time": 2,
+              "value": 0.107
+            },
+            {
+              "time": 2.5,
+              "value": 0.075
+            },
+            {
+              "time": 3,
+              "value": 0.052
+            },
+            {
+              "time": 3.5,
+              "value": 0.041
+            },
+            {
+              "time": 4,
+              "value": 0.043
+            },
+            {
+              "time": 4.5,
+              "value": 0.058
+            },
+            {
+              "time": 5,
+              "value": 0.085
+            },
+            {
+              "time": 5.5,
+              "value": 0.118
+            },
+            {
+              "time": 6,
+              "value": 0.153
+            },
+            {
+              "time": 6.5,
+              "value": 0.185
+            },
+            {
+              "time": 7,
+              "value": 0.208
+            },
+            {
+              "time": 7.5,
+              "value": 0.219
+            },
+            {
+              "time": 8,
+              "value": 0.217
+            }
+          ]
+        },
+        "outer-right-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.096
+            },
+            {
+              "time": 0.5,
+              "value": 0.067
+            },
+            {
+              "time": 1,
+              "value": 0.047
+            },
+            {
+              "time": 1.5,
+              "value": 0.04
+            },
+            {
+              "time": 2,
+              "value": 0.047
+            },
+            {
+              "time": 2.5,
+              "value": 0.066
+            },
+            {
+              "time": 3,
+              "value": 0.095
+            },
+            {
+              "time": 3.5,
+              "value": 0.13
+            },
+            {
+              "time": 4,
+              "value": 0.164
+            },
+            {
+              "time": 4.5,
+              "value": 0.193
+            },
+            {
+              "time": 5,
+              "value": 0.213
+            },
+            {
+              "time": 5.5,
+              "value": 0.22
+            },
+            {
+              "time": 6,
+              "value": 0.213
+            },
+            {
+              "time": 6.5,
+              "value": 0.194
+            },
+            {
+              "time": 7,
+              "value": 0.165
+            },
+            {
+              "time": 7.5,
+              "value": 0.13
+            },
+            {
+              "time": 8,
+              "value": 0.096
+            }
+          ]
+        },
+        "rear-left-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.052
+            },
+            {
+              "time": 0.5,
+              "value": 0.075
+            },
+            {
+              "time": 1,
+              "value": 0.106
+            },
+            {
+              "time": 1.5,
+              "value": 0.141
+            },
+            {
+              "time": 2,
+              "value": 0.174
+            },
+            {
+              "time": 2.5,
+              "value": 0.201
+            },
+            {
+              "time": 3,
+              "value": 0.217
+            },
+            {
+              "time": 3.5,
+              "value": 0.219
+            },
+            {
+              "time": 4,
+              "value": 0.208
+            },
+            {
+              "time": 4.5,
+              "value": 0.185
+            },
+            {
+              "time": 5,
+              "value": 0.154
+            },
+            {
+              "time": 5.5,
+              "value": 0.119
+            },
+            {
+              "time": 6,
+              "value": 0.086
+            },
+            {
+              "time": 6.5,
+              "value": 0.059
+            },
+            {
+              "time": 7,
+              "value": 0.043
+            },
+            {
+              "time": 7.5,
+              "value": 0.041
+            },
+            {
+              "time": 8,
+              "value": 0.052
+            }
+          ]
+        },
+        "rear-right-smoke": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.184
+            },
+            {
+              "time": 0.5,
+              "value": 0.208
+            },
+            {
+              "time": 1,
+              "value": 0.219
+            },
+            {
+              "time": 1.5,
+              "value": 0.217
+            },
+            {
+              "time": 2,
+              "value": 0.202
+            },
+            {
+              "time": 2.5,
+              "value": 0.176
+            },
+            {
+              "time": 3,
+              "value": 0.143
+            },
+            {
+              "time": 3.5,
+              "value": 0.107
+            },
+            {
+              "time": 4,
+              "value": 0.076
+            },
+            {
+              "time": 4.5,
+              "value": 0.052
+            },
+            {
+              "time": 5,
+              "value": 0.041
+            },
+            {
+              "time": 5.5,
+              "value": 0.043
+            },
+            {
+              "time": 6,
+              "value": 0.058
+            },
+            {
+              "time": 6.5,
+              "value": 0.084
+            },
+            {
+              "time": 7,
+              "value": 0.117
+            },
+            {
+              "time": 7.5,
+              "value": 0.153
+            },
+            {
+              "time": 8,
+              "value": 0.184
+            }
+          ]
+        },
+        "upper-left-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.18
+            },
+            {
+              "time": 0.333,
+              "value": 0.33
+            },
+            {
+              "time": 0.667,
+              "value": 0.22
+            },
+            {
+              "time": 1,
+              "value": 0.45
+            },
+            {
+              "time": 1.333,
+              "value": 0.31
+            },
+            {
+              "time": 1.667,
+              "value": 0.16
+            },
+            {
+              "time": 2,
+              "value": 0.27
+            },
+            {
+              "time": 2.333,
+              "value": 0.2
+            },
+            {
+              "time": 2.667,
+              "value": 0.37
+            },
+            {
+              "time": 3,
+              "value": 0.23
+            },
+            {
+              "time": 3.333,
+              "value": 0.32
+            },
+            {
+              "time": 3.667,
+              "value": 0.21
+            },
+            {
+              "time": 4,
+              "value": 0.18
+            },
+            {
+              "time": 4.333,
+              "value": 0.33
+            },
+            {
+              "time": 4.667,
+              "value": 0.22
+            },
+            {
+              "time": 5,
+              "value": 0.45
+            },
+            {
+              "time": 5.333,
+              "value": 0.31
+            },
+            {
+              "time": 5.667,
+              "value": 0.16
+            },
+            {
+              "time": 6,
+              "value": 0.27
+            },
+            {
+              "time": 6.333,
+              "value": 0.2
+            },
+            {
+              "time": 6.667,
+              "value": 0.37
+            },
+            {
+              "time": 7,
+              "value": 0.23
+            },
+            {
+              "time": 7.333,
+              "value": 0.32
+            },
+            {
+              "time": 7.667,
+              "value": 0.21
+            },
+            {
+              "time": 8,
+              "value": 0.18
+            }
+          ]
+        },
+        "upper-right-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.16
+            },
+            {
+              "time": 0.333,
+              "value": 0.27
+            },
+            {
+              "time": 0.667,
+              "value": 0.2
+            },
+            {
+              "time": 1,
+              "value": 0.37
+            },
+            {
+              "time": 1.333,
+              "value": 0.23
+            },
+            {
+              "time": 1.667,
+              "value": 0.32
+            },
+            {
+              "time": 2,
+              "value": 0.21
+            },
+            {
+              "time": 2.333,
+              "value": 0.18
+            },
+            {
+              "time": 2.667,
+              "value": 0.33
+            },
+            {
+              "time": 3,
+              "value": 0.22
+            },
+            {
+              "time": 3.333,
+              "value": 0.45
+            },
+            {
+              "time": 3.667,
+              "value": 0.31
+            },
+            {
+              "time": 4,
+              "value": 0.16
+            },
+            {
+              "time": 4.333,
+              "value": 0.27
+            },
+            {
+              "time": 4.667,
+              "value": 0.2
+            },
+            {
+              "time": 5,
+              "value": 0.37
+            },
+            {
+              "time": 5.333,
+              "value": 0.23
+            },
+            {
+              "time": 5.667,
+              "value": 0.32
+            },
+            {
+              "time": 6,
+              "value": 0.21
+            },
+            {
+              "time": 6.333,
+              "value": 0.18
+            },
+            {
+              "time": 6.667,
+              "value": 0.33
+            },
+            {
+              "time": 7,
+              "value": 0.22
+            },
+            {
+              "time": 7.333,
+              "value": 0.45
+            },
+            {
+              "time": 7.667,
+              "value": 0.31
+            },
+            {
+              "time": 8,
+              "value": 0.16
+            }
+          ]
+        },
+        "outer-left-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.32
+            },
+            {
+              "time": 0.333,
+              "value": 0.21
+            },
+            {
+              "time": 0.667,
+              "value": 0.18
+            },
+            {
+              "time": 1,
+              "value": 0.33
+            },
+            {
+              "time": 1.333,
+              "value": 0.22
+            },
+            {
+              "time": 1.667,
+              "value": 0.45
+            },
+            {
+              "time": 2,
+              "value": 0.31
+            },
+            {
+              "time": 2.333,
+              "value": 0.16
+            },
+            {
+              "time": 2.667,
+              "value": 0.27
+            },
+            {
+              "time": 3,
+              "value": 0.2
+            },
+            {
+              "time": 3.333,
+              "value": 0.37
+            },
+            {
+              "time": 3.667,
+              "value": 0.23
+            },
+            {
+              "time": 4,
+              "value": 0.32
+            },
+            {
+              "time": 4.333,
+              "value": 0.21
+            },
+            {
+              "time": 4.667,
+              "value": 0.18
+            },
+            {
+              "time": 5,
+              "value": 0.33
+            },
+            {
+              "time": 5.333,
+              "value": 0.22
+            },
+            {
+              "time": 5.667,
+              "value": 0.45
+            },
+            {
+              "time": 6,
+              "value": 0.31
+            },
+            {
+              "time": 6.333,
+              "value": 0.16
+            },
+            {
+              "time": 6.667,
+              "value": 0.27
+            },
+            {
+              "time": 7,
+              "value": 0.2
+            },
+            {
+              "time": 7.333,
+              "value": 0.37
+            },
+            {
+              "time": 7.667,
+              "value": 0.23
+            },
+            {
+              "time": 8,
+              "value": 0.32
+            }
+          ]
+        },
+        "outer-right-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.45
+            },
+            {
+              "time": 0.333,
+              "value": 0.31
+            },
+            {
+              "time": 0.667,
+              "value": 0.16
+            },
+            {
+              "time": 1,
+              "value": 0.27
+            },
+            {
+              "time": 1.333,
+              "value": 0.2
+            },
+            {
+              "time": 1.667,
+              "value": 0.37
+            },
+            {
+              "time": 2,
+              "value": 0.23
+            },
+            {
+              "time": 2.333,
+              "value": 0.32
+            },
+            {
+              "time": 2.667,
+              "value": 0.21
+            },
+            {
+              "time": 3,
+              "value": 0.18
+            },
+            {
+              "time": 3.333,
+              "value": 0.33
+            },
+            {
+              "time": 3.667,
+              "value": 0.22
+            },
+            {
+              "time": 4,
+              "value": 0.45
+            },
+            {
+              "time": 4.333,
+              "value": 0.31
+            },
+            {
+              "time": 4.667,
+              "value": 0.16
+            },
+            {
+              "time": 5,
+              "value": 0.27
+            },
+            {
+              "time": 5.333,
+              "value": 0.2
+            },
+            {
+              "time": 5.667,
+              "value": 0.37
+            },
+            {
+              "time": 6,
+              "value": 0.23
+            },
+            {
+              "time": 6.333,
+              "value": 0.32
+            },
+            {
+              "time": 6.667,
+              "value": 0.21
+            },
+            {
+              "time": 7,
+              "value": 0.18
+            },
+            {
+              "time": 7.333,
+              "value": 0.33
+            },
+            {
+              "time": 7.667,
+              "value": 0.22
+            },
+            {
+              "time": 8,
+              "value": 0.45
+            }
+          ]
+        },
+        "rear-left-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.37
+            },
+            {
+              "time": 0.333,
+              "value": 0.23
+            },
+            {
+              "time": 0.667,
+              "value": 0.32
+            },
+            {
+              "time": 1,
+              "value": 0.21
+            },
+            {
+              "time": 1.333,
+              "value": 0.18
+            },
+            {
+              "time": 1.667,
+              "value": 0.33
+            },
+            {
+              "time": 2,
+              "value": 0.22
+            },
+            {
+              "time": 2.333,
+              "value": 0.45
+            },
+            {
+              "time": 2.667,
+              "value": 0.31
+            },
+            {
+              "time": 3,
+              "value": 0.16
+            },
+            {
+              "time": 3.333,
+              "value": 0.27
+            },
+            {
+              "time": 3.667,
+              "value": 0.2
+            },
+            {
+              "time": 4,
+              "value": 0.37
+            },
+            {
+              "time": 4.333,
+              "value": 0.23
+            },
+            {
+              "time": 4.667,
+              "value": 0.32
+            },
+            {
+              "time": 5,
+              "value": 0.21
+            },
+            {
+              "time": 5.333,
+              "value": 0.18
+            },
+            {
+              "time": 5.667,
+              "value": 0.33
+            },
+            {
+              "time": 6,
+              "value": 0.22
+            },
+            {
+              "time": 6.333,
+              "value": 0.45
+            },
+            {
+              "time": 6.667,
+              "value": 0.31
+            },
+            {
+              "time": 7,
+              "value": 0.16
+            },
+            {
+              "time": 7.333,
+              "value": 0.27
+            },
+            {
+              "time": 7.667,
+              "value": 0.2
+            },
+            {
+              "time": 8,
+              "value": 0.37
+            }
+          ]
+        },
+        "rear-right-glow": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0.33
+            },
+            {
+              "time": 0.333,
+              "value": 0.22
+            },
+            {
+              "time": 0.667,
+              "value": 0.45
+            },
+            {
+              "time": 1,
+              "value": 0.31
+            },
+            {
+              "time": 1.333,
+              "value": 0.16
+            },
+            {
+              "time": 1.667,
+              "value": 0.27
+            },
+            {
+              "time": 2,
+              "value": 0.2
+            },
+            {
+              "time": 2.333,
+              "value": 0.37
+            },
+            {
+              "time": 2.667,
+              "value": 0.23
+            },
+            {
+              "time": 3,
+              "value": 0.32
+            },
+            {
+              "time": 3.333,
+              "value": 0.21
+            },
+            {
+              "time": 3.667,
+              "value": 0.18
+            },
+            {
+              "time": 4,
+              "value": 0.33
+            },
+            {
+              "time": 4.333,
+              "value": 0.22
+            },
+            {
+              "time": 4.667,
+              "value": 0.45
+            },
+            {
+              "time": 5,
+              "value": 0.31
+            },
+            {
+              "time": 5.333,
+              "value": 0.16
+            },
+            {
+              "time": 5.667,
+              "value": 0.27
+            },
+            {
+              "time": 6,
+              "value": 0.2
+            },
+            {
+              "time": 6.333,
+              "value": 0.37
+            },
+            {
+              "time": 6.667,
+              "value": 0.23
+            },
+            {
+              "time": 7,
+              "value": 0.32
+            },
+            {
+              "time": 7.333,
+              "value": 0.21
+            },
+            {
+              "time": 7.667,
+              "value": 0.18
+            },
+            {
+              "time": 8,
+              "value": 0.33
+            }
+          ]
+        },
+        "upper-left-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.14,
+              "value": 0.95
+            },
+            {
+              "time": 0.78,
+              "value": 0.68
+            },
+            {
+              "time": 1.2,
+              "value": 0
+            }
+          ]
+        },
+        "upper-left-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.5,
+              "value": 0
+            },
+            {
+              "time": 1.64,
+              "value": 0.95
+            },
+            {
+              "time": 2.508,
+              "value": 0.68
+            },
+            {
+              "time": 3.05,
+              "value": 0
+            }
+          ]
+        },
+        "upper-left-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3,
+              "value": 0
+            },
+            {
+              "time": 3.14,
+              "value": 0.95
+            },
+            {
+              "time": 4.235,
+              "value": 0.68
+            },
+            {
+              "time": 4.9,
+              "value": 0
+            }
+          ]
+        },
+        "upper-left-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.5,
+              "value": 0
+            },
+            {
+              "time": 4.64,
+              "value": 0.95
+            },
+            {
+              "time": 5.28,
+              "value": 0.68
+            },
+            {
+              "time": 5.7,
+              "value": 0
+            }
+          ]
+        },
+        "upper-left-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.14,
+              "value": 0.95
+            },
+            {
+              "time": 1.007,
+              "value": 0.68
+            },
+            {
+              "time": 1.55,
+              "value": 0
+            }
+          ]
+        },
+        "upper-right-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.37,
+              "value": 0
+            },
+            {
+              "time": 0.51,
+              "value": 0.95
+            },
+            {
+              "time": 1.378,
+              "value": 0.68
+            },
+            {
+              "time": 1.92,
+              "value": 0
+            }
+          ]
+        },
+        "upper-right-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.87,
+              "value": 0
+            },
+            {
+              "time": 2.01,
+              "value": 0.95
+            },
+            {
+              "time": 3.105,
+              "value": 0.68
+            },
+            {
+              "time": 3.77,
+              "value": 0
+            }
+          ]
+        },
+        "upper-right-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.37,
+              "value": 0
+            },
+            {
+              "time": 3.51,
+              "value": 0.95
+            },
+            {
+              "time": 4.15,
+              "value": 0.68
+            },
+            {
+              "time": 4.57,
+              "value": 0
+            }
+          ]
+        },
+        "upper-right-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.87,
+              "value": 0
+            },
+            {
+              "time": 5.01,
+              "value": 0.95
+            },
+            {
+              "time": 5.877,
+              "value": 0.68
+            },
+            {
+              "time": 6.42,
+              "value": 0
+            }
+          ]
+        },
+        "upper-right-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.37,
+              "value": 0
+            },
+            {
+              "time": 0.51,
+              "value": 0.95
+            },
+            {
+              "time": 1.605,
+              "value": 0.68
+            },
+            {
+              "time": 2.27,
+              "value": 0
+            }
+          ]
+        },
+        "outer-left-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.74,
+              "value": 0
+            },
+            {
+              "time": 0.88,
+              "value": 0.95
+            },
+            {
+              "time": 1.975,
+              "value": 0.68
+            },
+            {
+              "time": 2.64,
+              "value": 0
+            }
+          ]
+        },
+        "outer-left-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.24,
+              "value": 0
+            },
+            {
+              "time": 2.38,
+              "value": 0.95
+            },
+            {
+              "time": 3.02,
+              "value": 0.68
+            },
+            {
+              "time": 3.44,
+              "value": 0
+            }
+          ]
+        },
+        "outer-left-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.74,
+              "value": 0
+            },
+            {
+              "time": 3.88,
+              "value": 0.95
+            },
+            {
+              "time": 4.748,
+              "value": 0.68
+            },
+            {
+              "time": 5.29,
+              "value": 0
+            }
+          ]
+        },
+        "outer-left-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.24,
+              "value": 0
+            },
+            {
+              "time": 5.38,
+              "value": 0.95
+            },
+            {
+              "time": 6.475,
+              "value": 0.68
+            },
+            {
+              "time": 7.14,
+              "value": 0
+            }
+          ]
+        },
+        "outer-left-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.74,
+              "value": 0
+            },
+            {
+              "time": 0.88,
+              "value": 0.95
+            },
+            {
+              "time": 1.52,
+              "value": 0.68
+            },
+            {
+              "time": 1.94,
+              "value": 0
+            }
+          ]
+        },
+        "outer-right-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.11,
+              "value": 0
+            },
+            {
+              "time": 1.25,
+              "value": 0.95
+            },
+            {
+              "time": 1.89,
+              "value": 0.68
+            },
+            {
+              "time": 2.31,
+              "value": 0
+            }
+          ]
+        },
+        "outer-right-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.61,
+              "value": 0
+            },
+            {
+              "time": 2.75,
+              "value": 0.95
+            },
+            {
+              "time": 3.617,
+              "value": 0.68
+            },
+            {
+              "time": 4.16,
+              "value": 0
+            }
+          ]
+        },
+        "outer-right-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.11,
+              "value": 0
+            },
+            {
+              "time": 4.25,
+              "value": 0.95
+            },
+            {
+              "time": 5.345,
+              "value": 0.68
+            },
+            {
+              "time": 6.01,
+              "value": 0
+            }
+          ]
+        },
+        "outer-right-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.61,
+              "value": 0
+            },
+            {
+              "time": 5.75,
+              "value": 0.95
+            },
+            {
+              "time": 6.39,
+              "value": 0.68
+            },
+            {
+              "time": 6.81,
+              "value": 0
+            }
+          ]
+        },
+        "outer-right-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.11,
+              "value": 0
+            },
+            {
+              "time": 1.25,
+              "value": 0.95
+            },
+            {
+              "time": 2.117,
+              "value": 0.68
+            },
+            {
+              "time": 2.66,
+              "value": 0
+            }
+          ]
+        },
+        "rear-left-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.48,
+              "value": 0
+            },
+            {
+              "time": 1.62,
+              "value": 0.95
+            },
+            {
+              "time": 2.488,
+              "value": 0.68
+            },
+            {
+              "time": 3.03,
+              "value": 0
+            }
+          ]
+        },
+        "rear-left-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.98,
+              "value": 0
+            },
+            {
+              "time": 3.12,
+              "value": 0.95
+            },
+            {
+              "time": 4.215,
+              "value": 0.68
+            },
+            {
+              "time": 4.88,
+              "value": 0
+            }
+          ]
+        },
+        "rear-left-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.48,
+              "value": 0
+            },
+            {
+              "time": 4.62,
+              "value": 0.95
+            },
+            {
+              "time": 5.26,
+              "value": 0.68
+            },
+            {
+              "time": 5.68,
+              "value": 0
+            }
+          ]
+        },
+        "rear-left-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.98,
+              "value": 0
+            },
+            {
+              "time": 6.12,
+              "value": 0.95
+            },
+            {
+              "time": 6.988,
+              "value": 0.68
+            },
+            {
+              "time": 7.53,
+              "value": 0
+            }
+          ]
+        },
+        "rear-left-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.48,
+              "value": 0
+            },
+            {
+              "time": 1.62,
+              "value": 0.95
+            },
+            {
+              "time": 2.715,
+              "value": 0.68
+            },
+            {
+              "time": 3.38,
+              "value": 0
+            }
+          ]
+        },
+        "rear-right-spark-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.85,
+              "value": 0
+            },
+            {
+              "time": 1.99,
+              "value": 0.95
+            },
+            {
+              "time": 3.085,
+              "value": 0.68
+            },
+            {
+              "time": 3.75,
+              "value": 0
+            }
+          ]
+        },
+        "rear-right-spark-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.35,
+              "value": 0
+            },
+            {
+              "time": 3.49,
+              "value": 0.95
+            },
+            {
+              "time": 4.13,
+              "value": 0.68
+            },
+            {
+              "time": 4.55,
+              "value": 0
+            }
+          ]
+        },
+        "rear-right-spark-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.85,
+              "value": 0
+            },
+            {
+              "time": 4.99,
+              "value": 0.95
+            },
+            {
+              "time": 5.858,
+              "value": 0.68
+            },
+            {
+              "time": 6.4,
+              "value": 0
+            }
+          ]
+        },
+        "rear-right-spark-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.35,
+              "value": 0
+            },
+            {
+              "time": 0.49,
+              "value": 0.95
+            },
+            {
+              "time": 1.585,
+              "value": 0.68
+            },
+            {
+              "time": 2.25,
+              "value": 0
+            }
+          ]
+        },
+        "rear-right-spark-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.85,
+              "value": 0
+            },
+            {
+              "time": 1.99,
+              "value": 0.95
+            },
+            {
+              "time": 2.63,
+              "value": 0.68
+            },
+            {
+              "time": 3.05,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.1,
+              "value": 0
+            },
+            {
+              "time": 0.265,
+              "value": 0.85
+            },
+            {
+              "time": 0.76,
+              "value": 1
+            },
+            {
+              "time": 1.255,
+              "value": 0.78
+            },
+            {
+              "time": 1.75,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.7,
+              "value": 0
+            },
+            {
+              "time": 0.92,
+              "value": 0.85
+            },
+            {
+              "time": 1.58,
+              "value": 1
+            },
+            {
+              "time": 2.24,
+              "value": 0.78
+            },
+            {
+              "time": 2.9,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.4,
+              "value": 0
+            },
+            {
+              "time": 1.59,
+              "value": 0.85
+            },
+            {
+              "time": 2.16,
+              "value": 1
+            },
+            {
+              "time": 2.73,
+              "value": 0.78
+            },
+            {
+              "time": 3.3,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.1,
+              "value": 0
+            },
+            {
+              "time": 2.255,
+              "value": 0.85
+            },
+            {
+              "time": 2.72,
+              "value": 1
+            },
+            {
+              "time": 3.185,
+              "value": 0.78
+            },
+            {
+              "time": 3.65,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.85,
+              "value": 0
+            },
+            {
+              "time": 3.09,
+              "value": 0.85
+            },
+            {
+              "time": 3.81,
+              "value": 1
+            },
+            {
+              "time": 4.53,
+              "value": 0.78
+            },
+            {
+              "time": 5.25,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-5": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.6,
+              "value": 0
+            },
+            {
+              "time": 3.78,
+              "value": 0.85
+            },
+            {
+              "time": 4.32,
+              "value": 1
+            },
+            {
+              "time": 4.86,
+              "value": 0.78
+            },
+            {
+              "time": 5.4,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-6": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.1,
+              "value": 0
+            },
+            {
+              "time": 4.315,
+              "value": 0.85
+            },
+            {
+              "time": 4.96,
+              "value": 1
+            },
+            {
+              "time": 5.605,
+              "value": 0.78
+            },
+            {
+              "time": 6.25,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-7": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.85,
+              "value": 0
+            },
+            {
+              "time": 5.02,
+              "value": 0.85
+            },
+            {
+              "time": 5.53,
+              "value": 1
+            },
+            {
+              "time": 6.04,
+              "value": 0.78
+            },
+            {
+              "time": 6.55,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-8": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.7,
+              "value": 0
+            },
+            {
+              "time": 5.88,
+              "value": 0.85
+            },
+            {
+              "time": 6.42,
+              "value": 1
+            },
+            {
+              "time": 6.96,
+              "value": 0.78
+            },
+            {
+              "time": 7.5,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-9": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 6.2,
+              "value": 0
+            },
+            {
+              "time": 6.365,
+              "value": 0.85
+            },
+            {
+              "time": 6.86,
+              "value": 1
+            },
+            {
+              "time": 7.355,
+              "value": 0.78
+            },
+            {
+              "time": 7.85,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-10": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.35,
+              "value": 0
+            },
+            {
+              "time": 0.585,
+              "value": 0.85
+            },
+            {
+              "time": 1.29,
+              "value": 1
+            },
+            {
+              "time": 1.995,
+              "value": 0.78
+            },
+            {
+              "time": 2.7,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-11": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.65,
+              "value": 0
+            },
+            {
+              "time": 1.84,
+              "value": 0.85
+            },
+            {
+              "time": 2.41,
+              "value": 1
+            },
+            {
+              "time": 2.98,
+              "value": 0.78
+            },
+            {
+              "time": 3.55,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-12": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.05,
+              "value": 0
+            },
+            {
+              "time": 3.265,
+              "value": 0.85
+            },
+            {
+              "time": 3.91,
+              "value": 1
+            },
+            {
+              "time": 4.555,
+              "value": 0.78
+            },
+            {
+              "time": 5.2,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-13": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.25,
+              "value": 0
+            },
+            {
+              "time": 4.5,
+              "value": 0.85
+            },
+            {
+              "time": 5.25,
+              "value": 1
+            },
+            {
+              "time": 6,
+              "value": 0.78
+            },
+            {
+              "time": 6.75,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-14": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.75,
+              "value": 0
+            },
+            {
+              "time": 5.96,
+              "value": 0.85
+            },
+            {
+              "time": 6.59,
+              "value": 1
+            },
+            {
+              "time": 7.22,
+              "value": 0.78
+            },
+            {
+              "time": 7.85,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-15": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.9,
+              "value": 0
+            },
+            {
+              "time": 1.065,
+              "value": 0.85
+            },
+            {
+              "time": 1.56,
+              "value": 1
+            },
+            {
+              "time": 2.055,
+              "value": 0.78
+            },
+            {
+              "time": 2.55,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-16": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.65,
+              "value": 0
+            },
+            {
+              "time": 2.83,
+              "value": 0.85
+            },
+            {
+              "time": 3.37,
+              "value": 1
+            },
+            {
+              "time": 3.91,
+              "value": 0.78
+            },
+            {
+              "time": 4.45,
+              "value": 0
+            }
+          ]
+        },
+        "flight-left-17": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.65,
+              "value": 0
+            },
+            {
+              "time": 4.845,
+              "value": 0.85
+            },
+            {
+              "time": 5.43,
+              "value": 1
+            },
+            {
+              "time": 6.015,
+              "value": 0.78
+            },
+            {
+              "time": 6.6,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-0": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 6.25,
+              "value": 0
+            },
+            {
+              "time": 6.415,
+              "value": 0.85
+            },
+            {
+              "time": 6.91,
+              "value": 1
+            },
+            {
+              "time": 7.405,
+              "value": 0.78
+            },
+            {
+              "time": 7.9,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-1": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.1,
+              "value": 0
+            },
+            {
+              "time": 5.32,
+              "value": 0.85
+            },
+            {
+              "time": 5.98,
+              "value": 1
+            },
+            {
+              "time": 6.64,
+              "value": 0.78
+            },
+            {
+              "time": 7.3,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-2": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.7,
+              "value": 0
+            },
+            {
+              "time": 4.89,
+              "value": 0.85
+            },
+            {
+              "time": 5.46,
+              "value": 1
+            },
+            {
+              "time": 6.03,
+              "value": 0.78
+            },
+            {
+              "time": 6.6,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-3": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.35,
+              "value": 0
+            },
+            {
+              "time": 4.505,
+              "value": 0.85
+            },
+            {
+              "time": 4.97,
+              "value": 1
+            },
+            {
+              "time": 5.435,
+              "value": 0.78
+            },
+            {
+              "time": 5.9,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-4": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.75,
+              "value": 0
+            },
+            {
+              "time": 2.99,
+              "value": 0.85
+            },
+            {
+              "time": 3.71,
+              "value": 1
+            },
+            {
+              "time": 4.43,
+              "value": 0.78
+            },
+            {
+              "time": 5.15,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-5": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.6,
+              "value": 0
+            },
+            {
+              "time": 2.78,
+              "value": 0.85
+            },
+            {
+              "time": 3.32,
+              "value": 1
+            },
+            {
+              "time": 3.86,
+              "value": 0.78
+            },
+            {
+              "time": 4.4,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-6": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.75,
+              "value": 0
+            },
+            {
+              "time": 1.965,
+              "value": 0.85
+            },
+            {
+              "time": 2.61,
+              "value": 1
+            },
+            {
+              "time": 3.255,
+              "value": 0.78
+            },
+            {
+              "time": 3.9,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-7": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.45,
+              "value": 0
+            },
+            {
+              "time": 1.62,
+              "value": 0.85
+            },
+            {
+              "time": 2.13,
+              "value": 1
+            },
+            {
+              "time": 2.64,
+              "value": 0.78
+            },
+            {
+              "time": 3.15,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-8": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.5,
+              "value": 0
+            },
+            {
+              "time": 0.68,
+              "value": 0.85
+            },
+            {
+              "time": 1.22,
+              "value": 1
+            },
+            {
+              "time": 1.76,
+              "value": 0.78
+            },
+            {
+              "time": 2.3,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-9": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.15,
+              "value": 0
+            },
+            {
+              "time": 0.315,
+              "value": 0.85
+            },
+            {
+              "time": 0.81,
+              "value": 1
+            },
+            {
+              "time": 1.305,
+              "value": 0.78
+            },
+            {
+              "time": 1.8,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-10": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.3,
+              "value": 0
+            },
+            {
+              "time": 5.535,
+              "value": 0.85
+            },
+            {
+              "time": 6.24,
+              "value": 1
+            },
+            {
+              "time": 6.945,
+              "value": 0.78
+            },
+            {
+              "time": 7.65,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-11": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 4.45,
+              "value": 0
+            },
+            {
+              "time": 4.64,
+              "value": 0.85
+            },
+            {
+              "time": 5.21,
+              "value": 1
+            },
+            {
+              "time": 5.78,
+              "value": 0.78
+            },
+            {
+              "time": 6.35,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-12": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 2.8,
+              "value": 0
+            },
+            {
+              "time": 3.015,
+              "value": 0.85
+            },
+            {
+              "time": 3.66,
+              "value": 1
+            },
+            {
+              "time": 4.305,
+              "value": 0.78
+            },
+            {
+              "time": 4.95,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-13": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.25,
+              "value": 0
+            },
+            {
+              "time": 1.5,
+              "value": 0.85
+            },
+            {
+              "time": 2.25,
+              "value": 1
+            },
+            {
+              "time": 3,
+              "value": 0.78
+            },
+            {
+              "time": 3.75,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-14": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.15,
+              "value": 0
+            },
+            {
+              "time": 0.36,
+              "value": 0.85
+            },
+            {
+              "time": 0.99,
+              "value": 1
+            },
+            {
+              "time": 1.62,
+              "value": 0.78
+            },
+            {
+              "time": 2.25,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-15": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 5.45,
+              "value": 0
+            },
+            {
+              "time": 5.615,
+              "value": 0.85
+            },
+            {
+              "time": 6.11,
+              "value": 1
+            },
+            {
+              "time": 6.605,
+              "value": 0.78
+            },
+            {
+              "time": 7.1,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-16": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 3.55,
+              "value": 0
+            },
+            {
+              "time": 3.73,
+              "value": 0.85
+            },
+            {
+              "time": 4.27,
+              "value": 1
+            },
+            {
+              "time": 4.81,
+              "value": 0.78
+            },
+            {
+              "time": 5.35,
+              "value": 0
+            }
+          ]
+        },
+        "flight-right-17": {
+          "alpha": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 1.4,
+              "value": 0
+            },
+            {
+              "time": 1.595,
+              "value": 0.85
+            },
+            {
+              "time": 2.18,
+              "value": 1
+            },
+            {
+              "time": 2.765,
+              "value": 0.78
+            },
+            {
+              "time": 3.35,
+              "value": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

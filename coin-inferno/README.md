@@ -48,7 +48,7 @@ plugin serves it to the mock and validates it on start.
 | `src/config.ts` | Static config: a fallback game id (`VITE_GAME_SERVER_ID`), autoplay limits, audio. Title, modes, max win and rules are read from the session. |
 | `src/game/slot.ts` | Reads `settings.config` (schema `artubeplate/slot@1`), with a placeholder fallback. |
 | `src/game/model.ts` | `interpretBook`: the book's events → a round model (base stage, respins, scatter, free spins). Pure. |
-| `src/scene/Scene.ts` | The view: a scene director with the backdrop and the logo as persistent layers, the intro and the game as scenes, and the transitions between them. Symbols are the `sym-<id>` frames of the `raw-assets` spritesheet (else a config `image`, else a code-drawn tile); the backdrops are `bg-base` / `bg-bonus`. The reels play `spin-loop`, `reel-stop` and `scatter`; the blitter flies coins from the scatters into the FREE SPINS plaque. |
+| `src/scene/Scene.ts` | The view: a scene director with the backdrop and the logo as persistent layers, the intro and the game as scenes, and the transitions between them. Symbols are the `sym-<id>` frames of the `raw-assets` spritesheet (else a config `image`, else a code-drawn tile); the base backdrop is a Spine animation and the bonus artwork is `bg-bonus`. The reels play `spin-loop`, `reel-stop` and `scatter`; the blitter flies coins from the scatters into the FREE SPINS plaque. |
 | `src/game/intro.ts` | The intro screen: cards from the math's config (or its `intro.slides`) and a volatility strip. |
 | `src/scene/logo.ts`, `src/scene/plaque.ts` | The logo (it stays on screen from the intro into the game) and the free-spins plaque. Swap in your art. |
 | `src/scene/TileSymbol.ts` | The placeholder symbol: a rounded tile with its label in the game's font; the win pops the label over a soft glow while the tile stays still. |
@@ -81,13 +81,12 @@ const AUDIO = { sounds: soundsFromManifest(assets), bgm: 'base' }; // sounds, ro
 |---|---|
 | `game{m}/` | a bundle `game` (`{m}`: one manifest bundle per folder) |
 | `game{m}/symbols{tps}/sym-H1.png` … | one spritesheet (`{tps}`), @1x and @0.5x, as webp and avif; frames keep their file names |
-| `game{m}/bg/bg-base.jpg` | webp and avif, @1x and @0.5x; Pixi picks per device |
+| `background{ignore}/spine/base.*` | one Spine JSON, atlas and PNG page, hashed by Vite |
 | `audio{m}/<bus>/name.wav` | webm (Opus) + mp3; plays as `name` on that bus |
 | `audio{m}/reels/reel-stop.1.wav`, `.2`, `.3` | variants: a different take on every `play('reel-stop')` |
 | `audio{m}/music/base.mp3`, `bonus.mp3` | the music tracks (`base.intro` / `base.loop` / `base.outro` for stems) |
 
-The png and jpg files in `raw-assets/` are sources only: the game ships **webp and avif, no png or
-jpg**. Pixi loads avif where the browser decodes it and webp elsewhere; for an `<img>` (a HUD card,
+AssetPack converts the game bundle images to **webp and avif**. Vite loads the logo and Spine page as PNGs. Pixi loads avif where the browser decodes it and webp elsewhere; for an `<img>` (a HUD card,
 the rules window) take the webp with `imageUrl(assets, 'card-buy')` from `@artubeplate/core/assets`.
 
 New art keeps the names and the game picks it up; a new sound is a new file and one

@@ -16,6 +16,7 @@ import { ensureFonts } from '@artubeplate/core/ui';
 import { formatAmount } from '@open-slot-ui/core';
 import { Scene } from './scene/Scene';
 import { loadLogo } from './scene/logo';
+import { loadBackdrop } from './scene/backdrop';
 import { Overlay } from './ui/overlay';
 import { makePresentPhases, type PresentDeps } from './phases/present';
 import { interpretBook, type SpinModel } from './game/model';
@@ -51,6 +52,7 @@ const game = createArtubeGame<SpinModel, Scene, unknown>({
       ensureFonts(['600 1em Montserrat', '800 1em Montserrat', '900 1em Montserrat']),
       loadAssets(assets, { onProgress: (p) => ctx.loader.setProgress?.(0.6 + 0.35 * p) }),
       loadLogo(),
+      loadBackdrop(),
     ]);
     const slot = slotFromSession(ctx.gameConfig);
     deps.wildId = slot.symbols.find((s) => s.kind === 'wild')?.id ?? slot.wild?.symbol;

@@ -1,0 +1,12 @@
+base.png
+size:1536,1536
+filter:Linear,Linear
+pma:false
+cavern
+bounds:2,2,1254,1254
+glow
+bounds:1260,2,256,256
+smoke
+bounds:1260,262,256,256
+spark
+bounds:1260,522,64,64

@@ -19,7 +19,7 @@
 // Layout: the logo, the board and the overlay's announcements are pinned in SmartContainer design
 // canvases fitted into the PLAY AREA (the screen above the HUD bar). The numbers are in ../layout.
 
-import { Application, Assets, Container, Graphics, Sprite, Texture } from 'pixi.js';
+import { Application, Assets, Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js';
 import { gsap } from 'gsap';
 import { ReelSetBuilder, SpeedPresets, SpinTextureCache, StaticSpinSymbol, StopPhase, WinPresenter, anticipationForScatters, prewarmSpinTextures, type ReelSet, type Win } from 'pixi-reels';
 import type { AudioLoop, AudioPort, TurboState, ViewHooks } from '@artubeplate/core';
@@ -51,6 +51,7 @@ import {
 import { drawBackdrop, type BackdropName } from '@artubeplate/core/ui';
 import { plaque } from './plaque';
 import { makeLogo } from './logo';
+import { makeBackdrop } from './backdrop';
 import {
   COIN_INFERNO_CELL_HEIGHT, COIN_INFERNO_CELL_WIDTH, CANVAS, CELL_HEIGHT, GAP, HOLD_AND_WIN_BOTTOM,
   HOLD_AND_WIN_CELL_HEIGHT, HOLD_AND_WIN_CELL_WIDTH, HOLD_AND_WIN_ENTRY_UPPER_HEIGHT,
@@ -147,9 +148,19 @@ export class Scene implements ViewHooks {
   private lines: LineShow | null = null;
   private lineMask: SilhouetteMask | null = null;
   private readonly frame = new Graphics();
-  /** The code-drawn backdrop, under the backdrop art (bg-base / bg-bonus from raw-assets) when there is some. */
+  /** The base animation and the bonus artwork share the backdrop layer. */
   private readonly bg = new Graphics();
-  private readonly bgArt = new Sprite();
+  private readonly baseBackdrop = makeBackdrop();
+  private readonly bonusBackdrop = new Sprite({ anchor: 0.5 });
+  private readonly hudShade = new Graphics();
+  private readonly bottomFade = new FillGradient({ end: { x: 0, y: 1 } })
+    .addColorStop(0, '#10080b00')
+    .addColorStop(0.45, '#10080ba6')
+    .addColorStop(1, '#10080bd9');
+  private readonly sideFade = new FillGradient({ end: { x: 1, y: 0 } })
+    .addColorStop(0, '#10080b00')
+    .addColorStop(0.5, '#10080b7a')
+    .addColorStop(1, '#10080b7a');
   /** Coins and sparks that burst out and fly somewhere fast (scatters → the FREE SPINS plaque). */
   private blitter!: Blitter;
   /** The reel-spin bed: loops while any reel spins. */
@@ -320,7 +331,8 @@ export class Scene implements ViewHooks {
     host.appendChild(this.app.canvas);
     // A slam-stop makes transitions near-instant; turbo shortens them.
     this.director = new SceneDirector(this.app, { speed: () => (this.turbo.skipped ? 0.08 : this.turbo.speed) });
-    this.director.backdrop.addChild(this.bg, this.bgArt);
+    this.baseBackdrop.ticker = this.app.ticker;
+    this.director.backdrop.addChild(this.bg, this.baseBackdrop, this.bonusBackdrop, this.hudShade);
     this.blitter = new Blitter(this.fx, this.app.ticker);
     this.director.foreground.addChild(this.logoArea);
     this.app.stage.addChild(this.fx); // win labels + announcer, above every scene
@@ -459,15 +471,28 @@ export class Scene implements ViewHooks {
     const h = Math.round(b.height) || window.innerHeight;
     const t = THEMES[this.theme];
     drawBackdrop(this.bg, w, h, t.backdrop);
-    const bgAlias = this.theme === 'free' ? 'bg-bonus' : 'bg-base';
-    this.bgArt.visible = Assets.cache.has(bgAlias);
-    if (this.bgArt.visible) {
-      // Cover the screen, centred: the art keeps its calm middle behind the board.
-      this.bgArt.texture = Assets.get<Texture>(bgAlias);
-      const k = Math.max(w / this.bgArt.texture.width, h / this.bgArt.texture.height);
-      this.bgArt.scale.set(k);
-      this.bgArt.anchor.set(0.5);
-      this.bgArt.position.set(w / 2, h / 2);
+    const portrait = h > w;
+    const base = this.baseBackdrop;
+    base.visible = this.theme === 'base';
+    base.autoUpdate = base.visible;
+    const bonus = this.bonusBackdrop;
+    bonus.visible = this.theme === 'free' && Assets.cache.has('bg-bonus');
+    this.hudShade.clear();
+    if (base.visible) {
+      // Use the fixed artwork bounds so moving sparks never change the crop.
+      const { width, height } = base.skeleton.data;
+      base.scale.set(Math.max(w / width, h / height));
+      base.position.set(w / 2, h / 2);
+      const shadeHeight = portrait ? Math.min(240, h * 0.36) : 88;
+      this.hudShade.rect(0, h - shadeHeight, w, shadeHeight).fill(this.bottomFade);
+      if (!portrait && measureHudKeepOut(this.host).length) {
+        this.hudShade.rect(w - 180, 0, 180, h).fill(this.sideFade);
+      }
+    }
+    if (bonus.visible) {
+      bonus.texture = Assets.get<Texture>('bg-bonus');
+      bonus.scale.set(Math.max(w / bonus.texture.width, h / bonus.texture.height));
+      bonus.position.set(w / 2, h / 2);
     }
     this.intro?.resize(w, h);
 
