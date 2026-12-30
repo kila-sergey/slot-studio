@@ -21,7 +21,6 @@ export default defineConfig(({ command, mode }) => ({
     artubePartnerLoader({ useArtubePreloader: false }),
     artubeplate({
       demoBuild: mode === 'demo',
-      // Vite imports the logo and the single-page Spine export directly.
       assets: {
         assetpack: { ignore: ['**/*.md', '**/*.txt', '**/*.psd', '**/.DS_Store', '**/*{ignore}/**'] },
       },

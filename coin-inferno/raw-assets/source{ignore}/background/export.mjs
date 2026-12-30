@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const source = import.meta.dirname;
-const output = join(source, '../spine/base');
+const output = join(source, '../../game{m}/spine/main-game/base');
 const size = 1254;
 const pageSize = 1536;
 const duration = 8;

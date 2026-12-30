@@ -2,21 +2,13 @@
 
 import { Assets, Sprite, type Container, type Texture } from 'pixi.js';
 import { label } from '@artubeplate/core/ui';
-import logoUrl from '../../raw-assets/logo{ignore}/coin-inferno.png';
 
 /** Logo height in design units, for layout. */
 export const LOGO_HEIGHT = 200;
-
-export async function loadLogo(): Promise<void> {
-  try {
-    await Assets.load<Texture>(logoUrl);
-  } catch (error) {
-    console.warn('[Coin Inferno] logo failed to load', error);
-  }
-}
+export const LOGO_ASSET = 'game/images/logo/coin-inferno';
 
 export function makeLogo(title: string): Container {
-  const texture = Assets.get<Texture>(logoUrl);
+  const texture = Assets.get<Texture>(LOGO_ASSET);
   if (texture) {
     const logo = new Sprite({ texture, anchor: 0.5, label: 'logo' });
     logo.scale.set(LOGO_HEIGHT / texture.height);

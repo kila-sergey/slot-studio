@@ -72,7 +72,7 @@ module:
 import assets from 'artubeplate:assets';                         // the manifest
 import { loadAssets, soundsFromManifest } from '@artubeplate/core/assets';
 
-await loadAssets(assets, { onProgress: (p) => ctx.loader.setProgress?.(p) });   // textures
+await loadAssets(assets, { onProgress: (p) => ctx.loader.setProgress(0.7 + 0.2 * p) });
 Texture.from('sym-H1');                                           // a spritesheet frame, by file name
 const AUDIO = { sounds: soundsFromManifest(assets), bgm: 'base' }; // sounds, routed by folder
 ```
@@ -80,13 +80,13 @@ const AUDIO = { sounds: soundsFromManifest(assets), bgm: 'base' }; // sounds, ro
 | In `raw-assets/` | Becomes |
 |---|---|
 | `game{m}/` | a bundle `game` (`{m}`: one manifest bundle per folder) |
-| `game{m}/symbols{tps}/sym-H1.png` … | one spritesheet (`{tps}`), @1x and @0.5x, as webp and avif; frames keep their file names |
-| `background{ignore}/spine/base.*` | one Spine JSON, atlas and PNG page, hashed by Vite |
+| `game{m}/images/symbols{tps}/sym-H1.png` … | one spritesheet (`{tps}`), @1x and @0.5x, as webp and avif; frames keep their file names |
+| `game{m}/spine/main-game/base.*` | Spine JSON and atlas in the game bundle, with hashed texture pages |
 | `audio{m}/<bus>/name.wav` | webm (Opus) + mp3; plays as `name` on that bus |
 | `audio{m}/reels/reel-stop.1.wav`, `.2`, `.3` | variants: a different take on every `play('reel-stop')` |
 | `audio{m}/music/base.mp3`, `bonus.mp3` | the music tracks (`base.intro` / `base.loop` / `base.outro` for stems) |
 
-AssetPack converts the game bundle images to **webp and avif**. Vite loads the logo and Spine page as PNGs. Pixi loads avif where the browser decodes it and webp elsewhere; for an `<img>` (a HUD card,
+AssetPack converts the game images, logo and Spine page to **webp and avif**. Pixi loads avif where the browser decodes it and webp elsewhere; for an `<img>` (a HUD card,
 the rules window) take the webp with `imageUrl(assets, 'card-buy')` from `@artubeplate/core/assets`.
 
 New art keeps the names and the game picks it up; a new sound is a new file and one
